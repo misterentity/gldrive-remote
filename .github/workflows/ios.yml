@@ -1,0 +1,32 @@
+name: GlDrive Remote
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  companion:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check private endpoints, large transfer counts and catalog navigation
+        run: |
+          swiftc -swift-version 6 -D REMOTE_PROTOCOL_TESTS Shared/StatusWire.swift App/Pairing.swift App/Transport.swift App/Catalog.swift App/Snapshot.swift Checks/RemoteSmoke.swift -o "$RUNNER_TEMP/smoke"
+          "$RUNNER_TEMP/smoke" </dev/null
+          swiftc -swift-version 6 -D REMOTE_PROTOCOL_TESTS Shared/StatusWire.swift App/Pairing.swift App/Transport.swift App/Catalog.swift App/LibraryModels.swift App/DeskModels.swift App/DiscoveryModels.swift App/ChoiceRules.swift Checks/WorkspaceChecks.swift -o "$RUNNER_TEMP/workspace-checks"
+          "$RUNNER_TEMP/workspace-checks"
+          swiftc -swift-version 6 -D REMOTE_PROTOCOL_TESTS Shared/StatusWire.swift Shared/CarSummary.swift Checks/CarChecks.swift -o "$RUNNER_TEMP/car-checks"
+          "$RUNNER_TEMP/car-checks"
+          swiftc -swift-version 6 -D REMOTE_PROTOCOL_TESTS Shared/StatusWire.swift App/VoiceRules.swift Checks/VoiceChecks.swift -o "$RUNNER_TEMP/voice-checks"
+          "$RUNNER_TEMP/voice-checks"
+          swiftc -swift-version 6 App/IntroPlayback.swift Checks/IntroChecks.swift -o "$RUNNER_TEMP/intro"
+          "$RUNNER_TEMP/intro"
+          { echo 'import Foundation'; sed -n '/^struct EditionBatch {/,/^struct MediaDeletionReview:View {/p' App/MediaCleanup.swift | sed '$d'; } > "$RUNNER_TEMP/EditionBatch.swift"
+          swiftc -swift-version 6 -D REMOTE_PROTOCOL_TESTS Shared/StatusWire.swift App/Pairing.swift App/Transport.swift App/Catalog.swift App/LibraryModels.swift App/DeskModels.swift App/DiscoveryModels.swift App/ChoiceRules.swift "$RUNNER_TEMP/EditionBatch.swift" Checks/EditionChecks.swift -o "$RUNNER_TEMP/edition"
+          "$RUNNER_TEMP/edition"
+          if test -f WatchShared/WatchReading.swift; then
+            swiftc -swift-version 6 WatchShared/WatchReading.swift Checks/WatchChecks.swift -o "$RUNNER_TEMP/watch-checks"
+            "$RUNNER_TEMP/watch-checks"
+          fi
+      - name: Build for the installed iPhone simulator SDK
+        run: |
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          xcodebuild -quiet -project GlDriveRemote.xcodeproj -scheme GlDriveRemote -configuration Debug -destination 'generic/platform=iOS Simulator' IPHONEOS_DEPLOYMENT_TARGET="$sdk" CODE_SIGNING_ALLOWED=NO build

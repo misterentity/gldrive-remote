@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>org.gldrive.remote.status</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>gldrive</string>
+			</array>
+		</dict>
+	</array>
+	<key>CarAccessGroup</key>
+	<string>$(AppIdentifierPrefix)$(APP_ID_BASE).carstatus</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan the one-time GlDrive pairing code displayed on your PC.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlock GlDrive and approve sensitive changes on your PC.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Connect to the GlDrive desktop you paired on your private network.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Hear your question after you start the GlDrive voice assistant.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Recognize English voice commands on this iPhone for GlDrive status and transfer controls.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<true/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>CPTemplateApplicationSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>CPTemplateApplicationScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>GlDrive Voice</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).CarVoiceScene</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+</dict>
+</plist>

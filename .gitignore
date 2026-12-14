@@ -1,0 +1,13 @@
+artifacts/
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+bin/
+obj/
+*.mobileprovision
+*.p12
+*.ipa
+*.xcarchive/
+Renew GlDrive Remote.command

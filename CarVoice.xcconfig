@@ -1,0 +1,5 @@
+// Only for an approved voice-based conversation profile.
+GLDRIVE_APP_ENTITLEMENTS = CarVoice.entitlements
+GLDRIVE_APP_PLIST = CarVoice.plist
+GLDRIVE_AUTO_SCENES = NO
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) GLDRIVE_CARPLAY
