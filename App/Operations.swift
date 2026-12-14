@@ -79,7 +79,7 @@ struct AddressHelp:View {
            let first = offer.endpoints.first, let port = Offer.endpoint(first)?.port {
             let address = Offer.manualTailnet(ip,port:port)
             Button("Connect via Tailscale") {
-                ip = offer.endpoints.compactMap { value in
+                ip = offer.endpoints.compactMap { value -> String? in
                     guard Offer.tailnet(value), let host = Offer.endpoint(value)?.host, !host.contains(":") else { return nil }
                     return host
                 }.first ?? ""
