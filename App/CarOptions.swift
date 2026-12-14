@@ -21,6 +21,7 @@ enum CarRefresh {
         let old = CarStore.saved
         guard let update = await CarStore.refresh(),!Task.isCancelled,settings.bool(forKey:"carDashboard") else { return }
         let s = update.summary
+        if settings.bool(forKey:"watchSharing") { await WatchBridge.shared.publish() }
         WidgetCenter.shared.reloadAllTimelines()
         for item in Activity<TransferActivity>.activities {
             if s.moving && settings.bool(forKey:"showLive") {

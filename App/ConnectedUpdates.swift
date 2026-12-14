@@ -154,6 +154,7 @@ struct UpdateChoices:View {
     @State private var denied = false
     var body:some View {
         CarOptions()
+        WatchOptions()
         Section {
             Toggle("Release notices",isOn:$releases)
             Toggle("Download completed",isOn:$done)

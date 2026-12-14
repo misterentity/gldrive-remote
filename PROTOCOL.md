@@ -26,6 +26,10 @@ The app and widget share a device-only Keychain group accessible after first unl
 
 The voice assistant uses the same dashboard channel for spoken summaries. Optional pause and resume commands on the foreground iPhone use the existing authenticated tool channel. They require full access, an explicit local opt-in, one eligible item, spoken confirmation and a second live lookup within 30 seconds on the same connection. No extra authority is granted to widgets, Siri status shortcuts or the optional CarPlay scene. A submitted change is never replayed on reconnect.
 
+## Apple Watch
+
+WatchConnectivity carries a single versioned status request and an aggregate JSON response. Only an exact status-v1 message can request an update. The paired iPhone checks the opt-in and the dashboard grant. The phone also publishes the last reading through application context. Only aggregate metrics, timestamps and availability are serialized. The watch has no GlDrive signing, enrollment, dashboard or PC credentials. Replies over 4 KiB, expired readings and out-of-order updates are ignored for display. The watch marks updates as old after 60 seconds and hides them when their grant expires or they reach 24 hours.
+
 ## Reviewed media cleanup
 
 GlDrive 3.20.55 advertises `suggested`, `versions`, `duplicates`, `old`, `largest` and `samples` in the cleanup.scan schema. The phone requests 250 rows per page with offset and limit. The existing folders response carries one path per media row, a reason, a revision and either a proposed retained duplicate (keepPath) or an edition for manual comparison (comparePath and compareSize). Only keepPath indicates a candidate for byte comparison.

@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct GlDriveRemote: App {
+    init() { WatchBridge.shared.activate() }
     var body: some Scene {
         WindowGroup { RootView().preferredColorScheme(.light) }
             .backgroundTask(.appRefresh(CarRefresh.identifier)) { await CarRefresh.run() }

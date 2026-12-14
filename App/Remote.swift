@@ -27,6 +27,7 @@ final class Remote {
             UserDefaults.standard.set(false,forKey:"voiceControls")
             carReading = nil
             CarStore.clear()
+            WatchBridge.shared.disable()
             CarRefresh.cancel()
             updates.endTransfers()
             WidgetCenter.shared.reloadAllTimelines()
@@ -54,6 +55,7 @@ final class Remote {
                     let result = CarReading(summary:try CarSummary.decode(reply["data"]),date:.now)
                     if let access { try CarStore.record(result,for:access) }
                     carReading = result
+                    if UserDefaults.standard.bool(forKey:"watchSharing") { WatchBridge.shared.publish() }
                     carError = ""
                     updates.dashboard(result.summary)
                     if Date.now.timeIntervalSince(widgetUpdate) > 60 {
@@ -229,6 +231,7 @@ final class Remote {
     }
     private func clear() {
         CarStore.clear()
+        WatchBridge.shared.disable()
         carReading = nil
         DashboardSnapshot.erase()
         lastSaved = .distantPast

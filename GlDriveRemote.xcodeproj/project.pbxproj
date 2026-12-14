@@ -4,6 +4,36 @@
  classes = {};
  objectVersion = 77;
  objects = {
+  300000000000000000000001 = { isa = PBXNativeTarget; buildConfigurationList = 300000000000000000000005; buildPhases = (300000000000000000000006,300000000000000000000012,300000000000000000000013); buildRules = (); dependencies = ();
+    fileSystemSynchronizedGroups = (300000000000000000000002,300000000000000000000003); name = GlDriveWatch; productName = GlDriveWatch; productReference = 300000000000000000000004; productType = "com.apple.product-type.application"; };
+  300000000000000000000002 = { isa = PBXFileSystemSynchronizedRootGroup; path = Watch; sourceTree = "<group>"; };
+  300000000000000000000003 = { isa = PBXFileSystemSynchronizedRootGroup; path = WatchShared; sourceTree = "<group>"; };
+  300000000000000000000004 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GlDriveWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  300000000000000000000005 = { isa = XCConfigurationList; buildConfigurations = (300000000000000000000010,300000000000000000000011); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  300000000000000000000006 = { isa = PBXSourcesBuildPhase; files = (); };
+  300000000000000000000012 = { isa = PBXFrameworksBuildPhase; files = (); };
+  300000000000000000000013 = { isa = PBXResourcesBuildPhase; files = (); };
+  300000000000000000000007 = { isa = PBXBuildFile; fileRef = 300000000000000000000004; settings = { ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+  300000000000000000000008 = { isa = PBXCopyFilesBuildPhase; dstPath = "$(CONTENTS_FOLDER_PATH)/Watch"; dstSubfolderSpec = 16; files = (300000000000000000000007); name = "Embed Watch Content"; };
+  300000000000000000000009 = { isa = PBXTargetDependency; target = 300000000000000000000001; };
+  300000000000000000000010 = { isa = XCBuildConfiguration; name = Debug; buildSettings = {
+    SDKROOT = watchos; SUPPORTED_PLATFORMS = "watchos watchsimulator"; WATCHOS_DEPLOYMENT_TARGET = 10.0;
+    SWIFT_VERSION = 6.0; TARGETED_DEVICE_FAMILY = 4; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+    APP_ID_BASE = org.gldrive.remote; PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE).watchkitapp";
+    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 25; MARKETING_VERSION = 0.1;
+    CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; SKIP_INSTALL = YES;
+    INFOPLIST_KEY_CFBundleDisplayName = GlDrive; INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(APP_ID_BASE)";
+    INFOPLIST_KEY_WKApplication = YES; INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+  }; };
+  300000000000000000000011 = { isa = XCBuildConfiguration; name = Release; buildSettings = {
+    SDKROOT = watchos; SUPPORTED_PLATFORMS = "watchos watchsimulator"; WATCHOS_DEPLOYMENT_TARGET = 10.0;
+    SWIFT_VERSION = 6.0; TARGETED_DEVICE_FAMILY = 4; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+    APP_ID_BASE = org.gldrive.remote; PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE).watchkitapp";
+    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 25; MARKETING_VERSION = 0.1;
+    CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; SKIP_INSTALL = YES;
+    INFOPLIST_KEY_CFBundleDisplayName = GlDrive; INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(APP_ID_BASE)";
+    INFOPLIST_KEY_WKApplication = YES; INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+  }; };
   200000000000000000000001 = { isa = PBXNativeTarget; buildConfigurationList = 200000000000000000000005; buildPhases = (200000000000000000000006); buildRules = (); dependencies = ();
     fileSystemSynchronizedGroups = (200000000000000000000002,200000000000000000000003); name = GlDriveWidget; productName = GlDriveWidget; productReference = 200000000000000000000004;
     productType = "com.apple.product-type.app-extension"; };
@@ -18,7 +48,7 @@
   200000000000000000000010 = { isa = XCBuildConfiguration; name = Debug; buildSettings = {
     SWIFT_VERSION = 6.0; IPHONEOS_DEPLOYMENT_TARGET = 27.0; TARGETED_DEVICE_FAMILY = 1;
     CODE_SIGN_STYLE = Automatic; CODE_SIGN_ENTITLEMENTS = CarStatus.entitlements; APP_ID_BASE = org.gldrive.remote; PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE).widget";
-    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 24; MARKETING_VERSION = 0.1;
+    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 25; MARKETING_VERSION = 0.1;
     GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = WidgetInfo.plist;
     APPLICATION_EXTENSION_API_ONLY = YES; SKIP_INSTALL = YES;
     LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
@@ -26,7 +56,7 @@
   200000000000000000000011 = { isa = XCBuildConfiguration; name = Release; buildSettings = {
     SWIFT_VERSION = 6.0; IPHONEOS_DEPLOYMENT_TARGET = 27.0; TARGETED_DEVICE_FAMILY = 1;
     CODE_SIGN_STYLE = Automatic; CODE_SIGN_ENTITLEMENTS = CarStatus.entitlements; APP_ID_BASE = org.gldrive.remote; PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE).widget";
-    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 24; MARKETING_VERSION = 0.1;
+    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 25; MARKETING_VERSION = 0.1;
     GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = WidgetInfo.plist;
     APPLICATION_EXTENSION_API_ONLY = YES; SKIP_INSTALL = YES;
     LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
@@ -42,18 +72,18 @@
    productRefGroup = 100000000000000000000003;
    projectDirPath = "";
    projectRoot = "";
-   targets = (100000000000000000000005,200000000000000000000001);
+   targets = (100000000000000000000005,200000000000000000000001,300000000000000000000001);
   };
-  100000000000000000000002 = { isa = PBXGroup; children = (200000000000000000000002,200000000000000000000003,100000000000000000000004,100000000000000000000003); sourceTree = "<group>"; };
-  100000000000000000000003 = { isa = PBXGroup; children = (100000000000000000000006,200000000000000000000004); name = Products; sourceTree = "<group>"; };
+  100000000000000000000002 = { isa = PBXGroup; children = (300000000000000000000002,300000000000000000000003,200000000000000000000002,200000000000000000000003,100000000000000000000004,100000000000000000000003); sourceTree = "<group>"; };
+  100000000000000000000003 = { isa = PBXGroup; children = (100000000000000000000006,200000000000000000000004,300000000000000000000004); name = Products; sourceTree = "<group>"; };
   100000000000000000000004 = { isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
   100000000000000000000005 = {
    isa = PBXNativeTarget;
    buildConfigurationList = 100000000000000000000008;
-   buildPhases = (100000000000000000000009,10000000000000000000000A,10000000000000000000000B,200000000000000000000008);
+   buildPhases = (100000000000000000000009,10000000000000000000000A,10000000000000000000000B,200000000000000000000008,300000000000000000000008);
    buildRules = ();
-   dependencies = (200000000000000000000009);
-   fileSystemSynchronizedGroups = (100000000000000000000004,200000000000000000000003);
+   dependencies = (200000000000000000000009,300000000000000000000009);
+   fileSystemSynchronizedGroups = (100000000000000000000004,200000000000000000000003,300000000000000000000003);
    name = GlDriveRemote;
    productName = GlDriveRemote;
    productReference = 100000000000000000000006;
@@ -80,7 +110,7 @@
     APP_ID_BASE = org.gldrive.remote;
     PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE)";
     PRODUCT_NAME = "$(TARGET_NAME)";
-    CURRENT_PROJECT_VERSION = 24;
+    CURRENT_PROJECT_VERSION = 25;
     MARKETING_VERSION = 0.1;
     GENERATE_INFOPLIST_FILE = YES;
     GLDRIVE_APP_PLIST = Info.plist;
@@ -106,7 +136,7 @@
     APP_ID_BASE = org.gldrive.remote;
     PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE)";
     PRODUCT_NAME = "$(TARGET_NAME)";
-    CURRENT_PROJECT_VERSION = 24;
+    CURRENT_PROJECT_VERSION = 25;
     MARKETING_VERSION = 0.1;
     GENERATE_INFOPLIST_FILE = YES;
     GLDRIVE_APP_PLIST = Info.plist;
