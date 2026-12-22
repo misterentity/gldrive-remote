@@ -186,7 +186,7 @@ struct ClosedAppAlerts:View {
         Form {
             Section {
                 Text("Your PC can send alerts through ntfy, a separate free app. They arrive even when GlDrive Remote is closed.")
-                Link("Get ntfy from the App Store",destination:URL(string:"https://apps.apple.com/app/ntfy/id1625396347")!)
+                SwiftUI.Link("Get ntfy from the App Store",destination:URL(string:"https://apps.apple.com/app/ntfy/id1625396347")!)
             }
             Section("Active targets") {
                 DeskRead(name:"config_get",args:["pointer":.string("/alerts")],revision:reload) { data in

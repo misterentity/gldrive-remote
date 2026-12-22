@@ -130,7 +130,7 @@ struct PreviewHost:View {
     @ViewBuilder private var screens:some View {
                     switch WorkspacePreview.mode {
                     case "suggest16": MediaCleanupPage(root:"D:\\Media",titles:[])
-                    case "review16": MediaDeletionReview(rows:Array(WorkspacePreview.media["folders"].array.prefix(2)),params:["kind":.string("suggested"),"root":.string("D:\\Media")]) { _,_ in }
+                    case "review16": MediaDeletionReview(rows:Array(WorkspacePreview.media["folders"].array.prefix(2)),params:["kind":.string("suggested"),"root":.string("D:\\Media")]) { _,_,_ in }
                     case "voice15": VoiceDesk()
                     case "widgets15":
                         ScrollView {
