@@ -43,12 +43,12 @@ struct PairingScanner: View {
                             if let url = URL(string: UIApplication.openSettingsURLString) {
                                 UIApplication.shared.open(url)
                             }
-                        }.buttonStyle(.borderedProminent)
+                        }.buttonStyle(.borderedProminent).tint(Color.liveFill)
                     } else if state == .restricted {
                         Text("Camera access is restricted on this iPhone.")
                     } else {
                         Text("Close any other app using the camera and try again.")
-                        Button("Try again") { attempt += 1 }.buttonStyle(.borderedProminent)
+                        Button("Try again") { attempt += 1 }.buttonStyle(.borderedProminent).tint(Color.liveFill)
                     }
                     Text("You can also scan the code with the iPhone Camera app or paste the pairing link.")
                         .foregroundStyle(Color.dim).font(.footnote)

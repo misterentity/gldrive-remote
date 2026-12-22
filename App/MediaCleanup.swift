@@ -111,7 +111,7 @@ struct MediaCleanupPage:View {
                     Button("Clear") { reset() }
                     Spacer()
                     Button("Review \(rows.count) · "+capacity(rows.reduce(0.0) { $0+$1["archiveSize"].double })) { review(rows) }
-                        .buttonStyle(.borderedProminent).disabled(!canDelete)
+                        .buttonStyle(.borderedProminent).tint(Color.liveFill).disabled(!canDelete)
                 }.padding().background(.regularMaterial)
             }
         }
@@ -191,7 +191,7 @@ struct MediaCleanupPage:View {
                             if !pairs.isEmpty { review(pairs,best:true) }
                         } label: {
                             Label("Keep best version",systemImage:"checkmark.shield.fill").frame(maxWidth:.infinity,minHeight:34)
-                        }.buttonStyle(.borderedProminent)
+                        }.buttonStyle(.borderedProminent).tint(Color.liveFill)
                         Text("Review matched versions only · up to 100 files on this page. No files are deleted yet.")
                             .font(.caption).foregroundStyle(Color.dim)
                     }
@@ -479,7 +479,7 @@ struct MediaDeletionReview:View {
                     Text(remaining.count == 1 ? "1 title needs a choice" : "\(remaining.count) titles need a choice").font(.headline)
                     Button { resolve(remaining,best:true) } label: {
                         Label("Keep best version",systemImage:"checkmark.shield.fill").frame(maxWidth:.infinity,minHeight:36)
-                    }.buttonStyle(.borderedProminent)
+                    }.buttonStyle(.borderedProminent).tint(Color.liveFill)
                     Button("Keep all versions of these titles") { resolve(remaining,best:false) }.font(.subheadline)
                 } else if active.isEmpty {
                     Text("All files kept. Nothing to delete.").font(.headline)

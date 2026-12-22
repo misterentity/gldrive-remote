@@ -57,7 +57,7 @@ struct SiteSearch:View {
                 HStack {
                     FindBox(text:$query,prompt:"Title, release or episode").focused($focused)
                         .submitLabel(.search).onSubmit { search() }
-                    Button("Search") { search() }.buttonStyle(.borderedProminent).foregroundStyle(.white).controlSize(.large)
+                    Button("Search") { search() }.buttonStyle(.borderedProminent).tint(Color.liveFill).foregroundStyle(.white).controlSize(.large)
                         .disabled(query.trimmed.isEmpty || !remote.connected || busy)
                 }
                 HStack {

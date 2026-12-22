@@ -61,7 +61,7 @@ struct SiteHealth:View {
             if remote.tool("search.query") != nil { JumpLink(title:"Search this site",icon:"magnifyingglass",route:.find("",site,"")) }
         }
         if remote.tool("config_patch") != nil && remote.tool("config_schema") != nil {
-            NavigationLink { ServerSettings(site:site) } label: { Label("Edit site, sections and rules",systemImage:"slider.horizontal.3").rowStyle() }
+            NavigationLink { ServerSettings(site:site) } label: { ArrowRow(title:"Edit site, sections and rules",icon:"slider.horizontal.3") }
         }
         if remote.tool("irc.status") != nil { JumpLink(title:"Channels and messages",icon:"bubble.left.and.bubble.right",route:.channels(site)) }
         ForEach(row["announceHealth"].array,id:\.self) { channel in

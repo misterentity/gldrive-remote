@@ -147,7 +147,7 @@ struct ToolGroup: View {
                 if name == "Settings", remote.tool("config_get") != nil {
                     NavigationLink(value:Route.settings) { Label("Browse desktop settings",systemImage:"gearshape").rowStyle() }
                     if remote.tool("config_history") != nil {
-                        NavigationLink { SettingsHistory() } label: { Label("Settings history",systemImage:"clock.arrow.circlepath").rowStyle() }
+                        NavigationLink { SettingsHistory() } label: { ArrowRow(title:"Settings history",icon:"clock.arrow.circlepath") }
                     }
                 }
                 ForEach([true,false],id:\.self) { read in
@@ -382,7 +382,7 @@ struct Operation: View {
                     } label: {
                         Text(progress.isEmpty ? (tool.readOnly ? "Refresh" : "Review \(tool.action)") : progress)
                             .frame(maxWidth:.infinity)
-                    }.buttonStyle(.borderedProminent).disabled(!remote.connected || !progress.isEmpty || tool == .null)
+                    }.buttonStyle(.borderedProminent).tint(Color.liveFill).disabled(!remote.connected || !progress.isEmpty || tool == .null)
                     if !error.isEmpty { Text(error).foregroundStyle(Color.failure).font(.footnote) }
                 }.padding(12).panel(name)
                 if let result { output(result) }

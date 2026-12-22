@@ -28,7 +28,7 @@ struct RootView: View {
             if remote.locked {
                 VStack(spacing:20) {
                     Image(systemName:"lock.shield").font(.largeTitle)
-                    Button("Unlock GlDrive") { Task { await remote.unlock() } }.buttonStyle(.borderedProminent)
+                    Button("Unlock GlDrive") { Task { await remote.unlock() } }.buttonStyle(.borderedProminent).tint(Color.liveFill)
                 }
             } else if remote.pairing == nil {
                 pairing
@@ -40,7 +40,7 @@ struct RootView: View {
                         Text(remote.status).multilineTextAlignment(.center)
                         if let hint = remote.offlineHint { Text(hint).font(.callout).foregroundStyle(Color.dim).multilineTextAlignment(.center) }
                         if remote.status.contains("Tailscale") { LinkView() }
-                        Button("Reconnect") { remote.reconnect() }.buttonStyle(.borderedProminent)
+                        Button("Reconnect") { remote.reconnect() }.buttonStyle(.borderedProminent).tint(Color.liveFill)
                         if !remote.connected { AddressHelp().environment(remote) }
                         Button("Forget this PC",role:.destructive) { forget = true }
                     }.padding().frame(maxWidth:530).frame(maxWidth:.infinity)
@@ -138,7 +138,7 @@ struct RootView: View {
                     TextField("My iPhone",text:$name).textFieldStyle(.roundedBorder)
                     Button { scanner = true } label: {
                         Label("Scan pairing code",systemImage:"qrcode.viewfinder").frame(maxWidth:.infinity)
-                    }.buttonStyle(.borderedProminent).controlSize(.large)
+                    }.buttonStyle(.borderedProminent).tint(Color.liveFill).controlSize(.large)
                     HStack {
                         SecureField("Pairing link",text:$pasted).textFieldStyle(.roundedBorder)
                             .autocorrectionDisabled().textInputAutocapitalization(.never)
@@ -151,7 +151,7 @@ struct RootView: View {
                     Button("Pair with PC") {
                         do { try remote.pair(pasted,name); pasted = ""; issue = "" }
                         catch { issue = error.localizedDescription }
-                    }.buttonStyle(.borderedProminent).disabled(pasted.isEmpty || name.isEmpty)
+                    }.buttonStyle(.borderedProminent).tint(Color.liveFill).disabled(pasted.isEmpty || name.isEmpty)
                     if !issue.isEmpty { Text(issue).foregroundStyle(Color.failure).font(.footnote) }
                     if let error = remote.lastProblem { Text(error).foregroundStyle(Color.failure) }
                 }.padding(14).panel("Pairing")

@@ -21,7 +21,7 @@ struct LibraryDesk:View {
                 Task { await page(reset:true) }
             }.disabled(busy)
             if remote.tool("library.lookup") != nil { JumpLink(title:"Check a release",icon:"magnifyingglass",route:.action("library.lookup")) }
-            if remote.tool("library.plan") != nil { NavigationLink { ImportDesk() } label: { Label("Import a staged video",systemImage:"tray.and.arrow.down").rowStyle() } }
+            if remote.tool("library.plan") != nil { NavigationLink { ImportDesk() } label: { ArrowRow(title:"Import a staged video",icon:"tray.and.arrow.down") } }
             if !issue.isEmpty {
                 ErrorNote(message:issue) { Task { await page(reset:entries.isEmpty) } }
             }
@@ -119,7 +119,7 @@ struct PlexDesk:View {
     @ViewBuilder private func list(_ data:[J],_ section:String,_ selected:String)->some View {
         let rows = data.filter { $0.matches(query,["title","name","type","username","email","librariesDisplay"]) }
         if section == "People" && remote.tool("plex.invite") != nil {
-            NavigationLink { ShareEditor { reload += 1 } } label: { Label("Invite someone",systemImage:"person.badge.plus").rowStyle() }
+            NavigationLink { ShareEditor { reload += 1 } } label: { ArrowRow(title:"Invite someone",icon:"person.badge.plus") }
         }
         if rows.isEmpty { Text("No matching "+section.lowercased()).rowStyle() }
         ForEach(rows,id:\.self) { row in

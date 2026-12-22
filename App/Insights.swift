@@ -28,7 +28,7 @@ struct Insights:View {
         DeskPage(title:group,group:group) {
             if group == "Release dossier" {
                 FindBox(text:$draft,prompt:"Exact release name").submitLabel(.search).onSubmit { trace() }
-                Button("Show release history") { trace() }.buttonStyle(.borderedProminent).disabled(draft.trimmed.isEmpty)
+                Button("Show release history") { trace() }.buttonStyle(.borderedProminent).tint(Color.liveFill).disabled(draft.trimmed.isEmpty)
             } else if group == "Activity" {
                 if remote.tool("ops.incidents") != nil {
                     Picker("Activity",selection:$name) {

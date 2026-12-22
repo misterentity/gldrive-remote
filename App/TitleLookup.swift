@@ -183,7 +183,7 @@ private struct ReleaseMatches:View {
                 HStack {
                     TextField("Movie or TV title",text:$query).textFieldStyle(.roundedBorder)
                         .focused($editing).submitLabel(.search).onSubmit(submit)
-                    Button("Search",action:submit).buttonStyle(.borderedProminent)
+                    Button("Search",action:submit).buttonStyle(.borderedProminent).tint(Color.liveFill)
                         .disabled(query.trimmed.isEmpty || query.utf16.count > 160)
                 }
                 HStack(spacing:18) {

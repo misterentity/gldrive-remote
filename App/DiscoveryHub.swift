@@ -18,7 +18,7 @@ struct DiscoveryHub:View {
         Toggle("Include public PreDB search",isOn:$external).font(.footnote)
         Button { search() } label: {
             Label("Search everywhere",systemImage:"magnifyingglass").frame(maxWidth:.infinity,minHeight:34)
-        }.buttonStyle(.borderedProminent).disabled(query.trimmed.count < 2 || !remote.connected)
+        }.buttonStyle(.borderedProminent).tint(Color.liveFill).disabled(query.trimmed.count < 2 || !remote.connected)
         if busy { ProgressView("Searching for \(term)…") }
         if term.isEmpty {
             JumpLink(title:"Advanced site search",icon:"slider.horizontal.3",route:.find("","",""))

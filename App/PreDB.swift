@@ -45,7 +45,7 @@ struct PreBrowser:View {
             LazyVStack(alignment:.leading,spacing:12) {
                 HStack {
                     FindBox(text:$text,prompt:"Search PreDB").submitLabel(.search).onSubmit { search(text) }
-                    Button("Search") { search(text) }.buttonStyle(.borderedProminent).foregroundStyle(.white).controlSize(.large)
+                    Button("Search") { search(text) }.buttonStyle(.borderedProminent).tint(Color.liveFill).foregroundStyle(.white).controlSize(.large)
                 }
                 HStack {
                     Button("Latest releases") { text = ""; search("") }

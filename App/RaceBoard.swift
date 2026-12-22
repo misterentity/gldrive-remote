@@ -20,7 +20,7 @@ struct RaceBoard:View {
             if !readOnly {
                 HStack {
                     if remote.tool("spread.start") != nil {
-                        NavigationLink(value:Route.raceSetup([:])) { Label("New race",systemImage:"plus") }.buttonStyle(.borderedProminent).foregroundStyle(.white)
+                        NavigationLink(value:Route.raceSetup([:])) { Label("New race",systemImage:"plus") }.buttonStyle(.borderedProminent).tint(Color.liveFill).foregroundStyle(.white)
                     }
                     Spacer()
                     if remote.tool("spread.history") != nil {

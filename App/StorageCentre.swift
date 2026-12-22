@@ -263,7 +263,7 @@ private struct CarePlanner:View {
                 Button("Preview suggestions") {
                     clear(); revision += 1
                     request = ["root":.string(root),"filter":.string(mode),"target":.number(Decimal(amount))]
-                }.buttonStyle(.borderedProminent).disabled(!(1...100000).contains(amount))
+                }.buttonStyle(.borderedProminent).tint(Color.liveFill).disabled(!(1...100000).contains(amount))
                 if !notice.isEmpty { Text(notice).font(.headline) }
                 if !request.isEmpty {
                     DeskRead(name:"companion.care",args:request,revision:revision) { report in
@@ -311,7 +311,7 @@ private struct CarePlanner:View {
         Button("Review selection · \(checked.count)") {
             batch = items.map { $0["file"] }.filter { checked.contains($0["folderPath"].text) }
             reviewing = !batch.isEmpty
-        }.buttonStyle(.borderedProminent).disabled(checked.isEmpty)
+        }.buttonStyle(.borderedProminent).tint(Color.liveFill).disabled(checked.isEmpty)
     }
 }
 

@@ -68,7 +68,7 @@ struct ImportDesk:View {
                 TextField("Release name",text:$release,axis:.vertical).textFieldStyle(.roundedBorder)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                 Text("Include the year for a movie, or SxxExx for an episode.").font(.caption).foregroundStyle(Color.dim)
-                Button("Preview import") { request = args }.buttonStyle(.borderedProminent)
+                Button("Preview import") { request = args }.buttonStyle(.borderedProminent).tint(Color.liveFill)
                     .disabled(source.isEmpty || release.trimmed.isEmpty || !remote.connected)
             }.padding(12).panel("Source")
             if let request, request == args {
@@ -102,7 +102,7 @@ struct SimulateDesk:View {
                 ChoiceButton(kind:"settings",value:$target,title:"Choose a setting")
                 TextField("Settings path",text:$target,axis:.vertical)
                 TextField("New value",text:$value,axis:.vertical)
-                Button("Run simulation") { Task { await prepare() } }.buttonStyle(.borderedProminent)
+                Button("Run simulation") { Task { await prepare() } }.buttonStyle(.borderedProminent).tint(Color.liveFill)
                     .disabled(!target.trimmed.hasPrefix("/") || value.isEmpty || !remote.connected)
                 if !issue.isEmpty { Text(issue).font(.footnote).foregroundStyle(Color.failure) }
             }.textFieldStyle(.roundedBorder).textInputAutocapitalization(.never).autocorrectionDisabled().padding(12).panel("Change")
@@ -240,5 +240,17 @@ struct ClosedAppAlerts:View {
                 ConfigForm.patch("add","/alerts/targets/-",target),ConfigForm.patch("replace","/alerts/enabled",.flag(true))])])
             ready = true; reload += 1
         } catch { issue = error.localizedDescription }
+    }
+}
+
+struct ArrowRow:View {
+    let title:String
+    let icon:String
+    var body:some View {
+        HStack {
+            Label(title,systemImage:icon)
+            Spacer()
+            Image(systemName:"chevron.right").font(.caption).foregroundStyle(Color.dim)
+        }.rowStyle()
     }
 }
