@@ -176,6 +176,7 @@ struct ClosedAppAlerts:View {
     @State private var issue = ""
     @State private var ready = false
     @State private var reload = 0
+    @State private var id = "iphone-"+String(UUID().uuidString.prefix(8)).lowercased()
     private var url:URL? {
         guard let base = URLComponents(string:server.trimmed),base.scheme == "https",base.host?.isEmpty == false,base.user == nil,base.password == nil,base.query == nil,
               topic.range(of:"^[A-Za-z0-9_-]{16,64}$",options:.regularExpression) != nil else { return nil }
@@ -228,7 +229,6 @@ struct ClosedAppAlerts:View {
         guard let url else { return }
         busy = true; issue = ""
         defer { busy = false; token = "" }
-        let id = "iphone-"+String(UUID().uuidString.prefix(8)).lowercased()
         var secret:[String:J] = ["url":.string(url.absoluteString)]
         if !token.isEmpty { secret["token"] = .string(token) }
         do {

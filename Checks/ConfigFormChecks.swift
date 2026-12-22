@@ -23,7 +23,8 @@ import Foundation
         precondition(ops.map { $0["path"].text } == ["/servers/0/affils","/servers/0/enabled","/servers/0/note","/servers/0/port"])
         precondition(ops[0]["value"] == .list([.string("ONE"),.string("THREE")]) && ops[1]["value"] == .flag(false))
         precondition(ops[2]["op"].text == "add" && ops[3]["value"] == .number(2121))
-        precondition(try ConfigForm.changes("/servers/0",site,siteSchema,["note":""]).isEmpty)
+        let unchanged = try ConfigForm.changes("/servers/0",site,siteSchema,["note":""])
+        precondition(unchanged.isEmpty)
         for bad in ["","12x","1.5"] { precondition((try? ConfigForm.changes("",site,siteSchema,["port":bad])) == nil) }
         precondition((try? ConfigForm.parse("1,5",siteSchema["properties"]["ratio"])) == nil || (try? ConfigForm.parse("1,5",siteSchema["properties"]["ratio"])) != .number(15))
         let dictionary = try ConfigForm.changes("/servers/0/sections",site["sections"],siteSchema["properties"]["sections"],["TV/HD":"/new"])

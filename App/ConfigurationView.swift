@@ -16,7 +16,6 @@ import SwiftUI
     }
     func save(_ operations:[J],_ remote:Remote) async throws {
         _ = try await remote.run("config_patch",["expectedRevision":.string(revision),"operations":.list(operations)])
-        await load(remote)
         remote.refresh("servers")
     }
 }
@@ -120,6 +119,7 @@ struct ConfigNode: View {
             else { object }
             if isItem && writable { itemActions }
             if !issue.isEmpty { Section { Label(issue,systemImage:"exclamationmark.triangle").foregroundStyle(Color.failure) } }
+            if !store.issue.isEmpty { Section { ErrorNote(message:store.issue) { Task { await store.load(remote) } } } }
         }.navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .scrollDismissesKeyboard(.interactively)
             .disabled(busy)
@@ -246,12 +246,16 @@ struct ConfigNode: View {
         busy = true; issue = ""
         defer { busy = false }
         do {
-            if item.leave { dismiss() }
             try await store.save(item.operations,remote)
             draft = [:]; newKey = ""
+            // Leave before reloading: this position may now belong to another item.
+            if item.leave { dismiss() }
+            await store.load(remote)
         } catch {
-            issue = error.localizedDescription
-            store.issue = error.localizedDescription
+            let shown = value
+            await store.load(remote)
+            if value == shown { issue = error.localizedDescription }
+            else { draft = [:]; issue = "These settings changed on the PC. Check them and make your edit again." }
         }
     }
 }
@@ -351,8 +355,8 @@ struct ConfigNewItem:View {
                     busy = true
                     Task {
                         defer { busy = false }
-                        do { try await store.save([ConfigForm.patch("add",pointer+"/-",value)],remote); dismiss() }
-                        catch { issue = error.localizedDescription }
+                        do { try await store.save([ConfigForm.patch("add",pointer+"/-",value)],remote); await store.load(remote); dismiss() }
+                        catch { let text = error.localizedDescription; await store.load(remote); issue = text }
                     }
                 }
                 Button("Cancel",role:.cancel) {}

@@ -8,6 +8,8 @@ Download the [source package](https://github.com/misterentity/gldrive-remote/rel
 
 Build 27 adapts to the available window on iPhone Duo. The front screen uses system tabs below the clock when iOS reserves one side of the display. A wider window pairs dashboard panels and fits more cards across each row. At 760 points or wider, a sidebar includes Search, Wishlist and Storage when the PC offers those tools. On the inner display, larger text keeps the bottom tabs. Rotating or resizing the window keeps the active navigation stack.
 
+Build 28 adds editable settings forms, site and rule editors, settings history, Plex sharing, library imports, change simulation, and IRC topics and members. Notifications can include approval requests, alerts and problems while the app is connected. For alerts when it is closed, set up [ntfy](https://ntfy.sh) under **This iPhone → Alerts when GlDrive is closed**; the PC sends those, and the ntfy server can read them. The app also supports Light, Dark and iPad layouts.
+
 ## Start here
 
 1. Install [GlDrive for Windows v3.20.55 or later](https://github.com/misterentity/GlDrive/releases/latest). Exit any previous version when transfers are idle. The installer offers optional Tailscale setup.
