@@ -21,7 +21,7 @@ struct LibraryDesk:View {
                 Task { await page(reset:true) }
             }.disabled(busy)
             if remote.tool("library.lookup") != nil { JumpLink(title:"Check a release",icon:"magnifyingglass",route:.action("library.lookup")) }
-            if remote.tool("library.plan") != nil { JumpLink(title:"Preview a staged import",icon:"tray.and.arrow.down",route:.action("library.plan")) }
+            if remote.tool("library.plan") != nil { NavigationLink { ImportDesk() } label: { Label("Import a staged video",systemImage:"tray.and.arrow.down").rowStyle() } }
             if !issue.isEmpty {
                 ErrorNote(message:issue) { Task { await page(reset:entries.isEmpty) } }
             }
@@ -118,6 +118,9 @@ struct PlexDesk:View {
     @State private var reloadTest = 0
     @ViewBuilder private func list(_ data:[J],_ section:String,_ selected:String)->some View {
         let rows = data.filter { $0.matches(query,["title","name","type","username","email","librariesDisplay"]) }
+        if section == "People" && remote.tool("plex.invite") != nil {
+            NavigationLink { ShareEditor { reload += 1 } } label: { Label("Invite someone",systemImage:"person.badge.plus").rowStyle() }
+        }
         if rows.isEmpty { Text("No matching "+section.lowercased()).rowStyle() }
         ForEach(rows,id:\.self) { row in
             if section == "People" {
@@ -125,7 +128,7 @@ struct PlexDesk:View {
                     Text(row["librariesDisplay"].text)
                     Text(row["allowSync"].yes ? "Downloads allowed" : "Downloads off")
                     if remote.tool("plex.update_share") != nil {
-                        JumpLink(title:"Review access",icon:"person.crop.circle",route:.action("plex.update_share",["sharedServerId":row["sharedServerId"]]))
+                        NavigationLink { ShareEditor(share:row) { reload += 1 } } label: { Label("Change access",systemImage:"person.crop.circle") }
                     }
                 }
             } else if section == "Servers" {

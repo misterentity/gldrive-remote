@@ -23,7 +23,7 @@ struct GroupedResults:View {
                 Text(matches.first?.groupName ?? key).font(.headline)
                 Spacer()
                 Text("\(matches.count)").monospacedDigit().foregroundStyle(Color.dim)
-            }.padding().background(.white,in:.rect(cornerRadius:10))
+            }.padding().background(Color.sheet,in:.rect(cornerRadius:10))
         }
     }
 }

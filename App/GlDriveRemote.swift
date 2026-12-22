@@ -2,9 +2,10 @@ import SwiftUI
 
 @main
 struct GlDriveRemote: App {
+    @AppStorage("appearance") private var appearance = "light"
     init() { WatchBridge.shared.activate() }
     var body: some Scene {
-        WindowGroup { RootView().preferredColorScheme(.light) }
+        WindowGroup { RootView().preferredColorScheme(appearance == "dark" ? .dark : appearance == "system" ? nil : .light) }
             .backgroundTask(.appRefresh(CarRefresh.identifier)) { await CarRefresh.run() }
     }
 }
@@ -40,7 +41,7 @@ struct Dashboard: View {
                 Text("Preview").micro().foregroundStyle(Color.dim)
                     .padding(.horizontal, 7).padding(.vertical, 4).background(Color.header, in: .rect(cornerRadius: 4))
             }.font(.system(.headline, design: .monospaced, weight: .bold))
-                .padding(.horizontal, 15).padding(.vertical, 13).background(.white)
+                .padding(.horizontal, 15).padding(.vertical, 13).background(Color.sheet)
             Divider()
             ScrollView {
                 VStack(spacing: 12) {
@@ -85,12 +86,12 @@ struct Dashboard: View {
                             Text(item.rawValue).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
                         }.frame(maxWidth: .infinity, minHeight: 54)
                             .foregroundStyle(page == item ? Color.live : .dim)
-                            .background(page == item ? Color.liveTint : .white)
+                            .background(page == item ? Color.liveTint : Color.sheet)
                             .overlay(alignment: .top) { if page == item { Color.live.frame(height: 2) } }
                     }.accessibilityAddTraits(page == item ? .isSelected : [])
                 }
             }.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        }.buttonStyle(.plain).foregroundStyle(Color.ink).background(.white)
+        }.buttonStyle(.plain).foregroundStyle(Color.ink).background(Color.sheet)
             .sheet(item: $detail) { item in
                 NavigationStack {
                     ScrollView { item.panelBody.padding(14) }.background(Color.canvas)

@@ -22,6 +22,6 @@ struct PreTrends:View {
                     }.font(.subheadline).frame(minHeight:36)
                 }
             }
-        }.padding().background(.white,in:.rect(cornerRadius:10))
+        }.padding().background(Color.sheet,in:.rect(cornerRadius:10))
     }
 }

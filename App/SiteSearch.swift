@@ -138,7 +138,7 @@ struct SiteSearch:View {
             Label(partial ? "Partial results · check sites" : "\(result["servers"].array.count) sites checked",
                   systemImage:partial ? "exclamationmark.triangle" : "checkmark.circle")
                 .font(.footnote.weight(.semibold)).foregroundStyle(partial ? Color.warning : .good)
-        }.padding(12).background(.white,in:.rect(cornerRadius:8))
+        }.padding(12).background(Color.sheet,in:.rect(cornerRadius:8))
         if !hits.isEmpty {
             FindBox(text:$refine,prompt:"Filter these results")
             HStack {
@@ -170,16 +170,18 @@ struct SiteSearch:View {
         if grouped {
             GroupedResults(rows:Array(rows.prefix(visibleCount)),wishID:wishID)
         } else {
-        ForEach(Array(rows.prefix(visibleCount).enumerated()),id:\.offset) { _,row in
-            NavigationLink(value:Route.release(row,wishID)) {
-                EntryCard(title:row.releaseTitle,subtitle:[row["serverName"].text,row["category"].text].summaryLine) {
-                    HStack {
-                        Text([row["size"].bytesLabel,row["modified"].text.shortDate].summaryLine)
-                        Spacer(); Text("Open").foregroundStyle(Color.live); Image(systemName:"chevron.right")
-                    }
+            CardGrid {
+                ForEach(Array(rows.prefix(visibleCount).enumerated()),id:\.offset) { _,row in
+                    NavigationLink(value:Route.release(row,wishID)) {
+                        EntryCard(title:row.releaseTitle,subtitle:[row["serverName"].text,row["category"].text].summaryLine) {
+                            HStack {
+                                Text([row["size"].bytesLabel,row["modified"].text.shortDate].summaryLine)
+                                Spacer(); Text("Open").foregroundStyle(Color.live); Image(systemName:"chevron.right")
+                            }
+                        }
+                    }.buttonStyle(.plain)
                 }
-            }.buttonStyle(.plain)
-        }
+            }
         }
         if rows.count > visibleCount {
             Button("Show more · \(rows.count-visibleCount) remaining") { visibleCount += 50 }.buttonStyle(.bordered)

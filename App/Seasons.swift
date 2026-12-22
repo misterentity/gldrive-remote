@@ -54,7 +54,7 @@ struct SeasonScreen:View {
                                 }.frame(minHeight:42)
                             }
                         }
-                    }.font(.subheadline).padding(12).background(.white,in:.rect(cornerRadius:10))
+                    }.font(.subheadline).padding(12).background(Color.sheet,in:.rect(cornerRadius:10))
                     Facets(labels:["All","Missing","On Site","Downloading","Owned","Not Aired"],choice:$filter)
                     if remote.tool("wishlist.season_plan") != nil && (Int(selected) ?? 0) > 0 {
                         if planning { ProgressView("Checking cached releases…") }

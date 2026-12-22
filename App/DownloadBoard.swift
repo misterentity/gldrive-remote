@@ -41,16 +41,18 @@ struct DownloadBoard:View {
         let total = Int(remote.cache["downloads.list"]?["total"].text ?? "") ?? data.count
         VStack(alignment:.leading,spacing:10) {
             if !readOnly {
-                HStack {
-                    if remote.tool("downloads.order") != nil {
-                        NavigationLink { QueueOrder() } label: { Label("Reorder",systemImage:"arrow.up.arrow.down") }
-                    }
-                    if !shown.isEmpty { NavigationLink { DownloadBatch(rows:shown) } label: { Label("Select",systemImage:"checkmark.circle") } }
-                    if remote.tool("config_get") != nil {
-                        NavigationLink { DownloadWindow() } label: { Image(systemName:"clock").accessibilityLabel("Schedule downloads") }
-                    }
-                    if remote.tool("extractor.state") != nil { NavigationLink { ArchiveDesk() } label: { Label("Extract",systemImage:"archivebox") } }
-                }.font(.subheadline).buttonStyle(.bordered)
+                ScrollView(.horizontal) {
+                    HStack {
+                        if remote.tool("downloads.order") != nil {
+                            NavigationLink { QueueOrder() } label: { Label("Reorder",systemImage:"arrow.up.arrow.down") }
+                        }
+                        if !shown.isEmpty { NavigationLink { DownloadBatch(rows:shown) } label: { Label("Select",systemImage:"checkmark.circle") } }
+                        if remote.tool("config_get") != nil {
+                            NavigationLink { DownloadWindow() } label: { Image(systemName:"clock").accessibilityLabel("Schedule downloads") }
+                        }
+                        if remote.tool("extractor.state") != nil { NavigationLink { ArchiveDesk() } label: { Label("Extract",systemImage:"archivebox") } }
+                    }.font(.subheadline).buttonStyle(.bordered).padding(.vertical,2)
+                }.scrollIndicators(.hidden)
             }
             if !readOnly && remote.tool("search.query") != nil {
                 JumpLink(title:"Find a download",icon:"magnifyingglass",route:.find("","",""))
@@ -74,18 +76,20 @@ struct DownloadBoard:View {
             }
             if !error.isEmpty { Text(error).font(.footnote).foregroundStyle(Color.failure) }
             if shown.isEmpty { EmptyNote(title:"No matching transfers",icon:"arrow.down.circle",note:"Try another status or site.") }
-            ForEach(shown,id:\.transferKey) { row in
-                NavigationLink(value:Route.detail("downloads",row)) {
-                    VStack(alignment:.leading,spacing:0) {
-                        LiveRow(family:"downloads",row:row)
-                        TransferRate(row:row,chart:false)
-                        if !row.transferNote.isEmpty {
-                            Text(row.transferNote).font(.caption).multilineTextAlignment(.leading)
-                                .foregroundStyle(row["status"].text == "Failed" ? Color.failure : .dim)
-                                .lineLimit(3).padding(.horizontal,13).padding(.bottom,12)
-                        }
-                    }.background(.white,in:.rect(cornerRadius:8))
-                }.buttonStyle(.plain)
+            CardGrid {
+                ForEach(shown,id:\.transferKey) { row in
+                    NavigationLink(value:Route.detail("downloads",row)) {
+                        VStack(alignment:.leading,spacing:0) {
+                            LiveRow(family:"downloads",row:row)
+                            TransferRate(row:row,chart:false)
+                            if !row.transferNote.isEmpty {
+                                Text(row.transferNote).font(.caption).multilineTextAlignment(.leading)
+                                    .foregroundStyle(row["status"].text == "Failed" ? Color.failure : .dim)
+                                    .lineLimit(3).padding(.horizontal,13).padding(.bottom,12)
+                            }
+                        }.background(Color.sheet,in:.rect(cornerRadius:8))
+                    }.buttonStyle(.plain)
+                }
             }
             if !readOnly && !site.isEmpty && ["Completed","Failed","Cancelled"].contains(status) && !shown.isEmpty && query.isEmpty {
                 ActionButton(title:"Clear "+status.lowercased()+" history",icon:"trash",tool:"downloads.clear_finished",

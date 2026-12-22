@@ -6,6 +6,8 @@ Native SwiftUI companion for GlDrive on Windows. The app targets iOS 27 and uses
 
 Download the [source package](https://github.com/misterentity/gldrive-remote/releases/latest) that matches your devices. **Build 24** includes the iPhone app and widget. **Build 25** also embeds the read-only Watch app and needs a watchOS profile. Both include the same startup animation and remote controls. Sign the targets yourself in Xcode.
 
+Build 27 adapts to the available window on iPhone Duo. The front screen uses system tabs below the clock when iOS reserves one side of the display. A wider window pairs dashboard panels and fits more cards across each row. At 760 points or wider, a sidebar includes Search, Wishlist and Storage when the PC offers those tools. On the inner display, larger text keeps the bottom tabs. Rotating or resizing the window keeps the active navigation stack.
+
 ## Start here
 
 1. Install [GlDrive for Windows v3.20.55 or later](https://github.com/misterentity/GlDrive/releases/latest). Exit any previous version when transfers are idle. The installer offers optional Tailscale setup.

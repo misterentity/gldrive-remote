@@ -38,7 +38,7 @@ struct AgentDesk:View {
             }
             ActionButton(title:"Abort and stop schedule",icon:"stop",tool:"agent_abort",args:[:],context:"Cancel the current run and stop scheduled runs until GlDrive restarts.",destructive:true) { _ in reload += 1 }
         }
-        if remote.tool("agent_simulate") != nil { JumpLink(title:"Simulate a change",icon:"play.square",route:.action("agent_simulate")) }
+        if remote.tool("agent_simulate") != nil { NavigationLink { SimulateDesk() } label: { Label("Simulate a change",systemImage:"play.square").rowStyle() } }
         DetailsBlock(data:settings,title:"Agent settings")
     }
     @ViewBuilder private func freezes(_ rows:[J])->some View {

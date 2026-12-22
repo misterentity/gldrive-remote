@@ -72,7 +72,7 @@ struct RaceScreen:View {
                 if remote.tool("search.query") != nil {
                     JumpLink(title:"Find this release",icon:"magnifyingglass",route:.find(row.releaseTitle,"",""))
                 }
-                DisclosureGroup("Full race details") { Tree(value:race) }.padding(12).background(.white)
+                DisclosureGroup("Full race details") { Tree(value:race) }.padding(12).background(Color.sheet)
             }.insetStack()
         }.workspace(history ? "Race result" : "Live race").refreshable { reload = UUID() }
         .task(id:reload) {

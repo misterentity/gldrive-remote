@@ -18,7 +18,7 @@ struct TransferControls: View {
                             Label(item.title,systemImage:item.icon).font(.footnote.bold())
                                 .frame(maxWidth:.infinity,minHeight:46)
                                 .foregroundStyle(item.destructive ? Color.warning : .live)
-                                .background(.white,in:.rect(cornerRadius:6))
+                                .background(Color.sheet,in:.rect(cornerRadius:6))
                                 .overlay(RoundedRectangle(cornerRadius:6).strokeBorder(Color.edge))
                         }.disabled(!remote.connected || !progress.isEmpty)
                     }

@@ -418,6 +418,7 @@ final class Remote {
                 staleFeeds.remove(name)
             }
             reload()
+            checkApprovals()
             if UserDefaults.standard.bool(forKey:"notifyReleases"),tool("notifications.list") != nil,
                let value = try? await run("notifications.list",["limit":.number(30)]),self.link === active {
                 updates.feed(value.rows)
@@ -479,6 +480,14 @@ final class Remote {
             }
         }
     }
+    func checkApprovals() {
+        guard UserDefaults.standard.bool(forKey:"notifyApprovals"),tool("approvals.list") != nil,let active = link else { return }
+        Task {
+            // Kept out of the cache: approval details never reach the saved overview.
+            guard let value = try? await run("approvals.list"),link === active else { return }
+            updates.approvals(value.rows)
+        }
+    }
     func tool(_ name: String) -> J? { catalog.first { $0["name"].text == name } }
     private func handle(_ m: J,_ active: Link) {
         let id = m["id"].text
@@ -493,7 +502,9 @@ final class Remote {
                     if carSupported && UserDefaults.standard.bool(forKey:"carDashboard") { setDashboard(true) }
                 } catch { lastProblem = RemoteError.key.rawValue }
             }
-        case "changed": refresh(m["area"].text)
+        case "changed":
+            refresh(m["area"].text)
+            if m["area"].text == "approvals" { checkApprovals() }
         case "step_up_required":
             guard pending[id] != nil || jobs[id] != nil else { return }
             let challenge = Challenge(id:m["ticket"].text,message:m)

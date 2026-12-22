@@ -38,7 +38,7 @@ struct FindBox:View {
                 Button { text = "" } label: { Image(systemName:"xmark.circle.fill").foregroundStyle(Color.dim).frame(width:34,height:40) }
                     .accessibilityLabel("Clear")
             }
-        }.padding(.horizontal,12).frame(minHeight:46).background(.white,in:.rect(cornerRadius:9))
+        }.padding(.horizontal,12).frame(minHeight:46).background(Color.sheet,in:.rect(cornerRadius:9))
             .overlay(RoundedRectangle(cornerRadius:9).strokeBorder(Color.edge))
     }
 }
@@ -56,7 +56,7 @@ struct Facets:View {
                             if let count = counts[value] { Text("\(count)").monospacedDigit().opacity(0.8) }
                         }.font(.footnote.weight(.semibold)).padding(.horizontal,13).frame(minHeight:38)
                             .foregroundStyle(choice == value ? Color.white : .ink)
-                            .background(choice == value ? Color.live : .white,in:Capsule())
+                            .background(choice == value ? Color.liveFill : Color.sheet,in:Capsule())
                             .overlay(Capsule().strokeBorder(choice == value ? Color.live : .edge))
                     }.accessibilityAddTraits(choice == value ? .isSelected : [])
                 }
@@ -83,7 +83,7 @@ struct EntryCard<Content:View>:View {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                 .fixedSize(horizontal:false,vertical:true).multilineTextAlignment(.leading)
             content().font(.footnote).foregroundStyle(Color.dim)
-        }.padding(14).frame(maxWidth:.infinity,alignment:.leading).background(.white)
+        }.padding(14).frame(maxWidth:.infinity,alignment:.leading).background(Color.sheet)
             .overlay(alignment:.leading) { tint.frame(width:3) }.clipShape(.rect(cornerRadius:8))
             .overlay(RoundedRectangle(cornerRadius:8).strokeBorder(Color.edge)).contentShape(Rectangle())
     }
@@ -175,7 +175,7 @@ extension View {
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
     }
     func insetStack() -> some View {
-        self.padding(14).frame(maxWidth:720).frame(maxWidth:.infinity)
+        self.padding(14).frame(maxWidth:940).frame(maxWidth:.infinity)
     }
 }
 struct JumpLink:View {
@@ -207,5 +207,28 @@ struct SiteMenu:View {
             Label(selection.isEmpty ? "All sites" : remote.siteName(selection),systemImage:"server.rack")
                 .lineLimit(1).font(.subheadline.weight(.semibold)).frame(minHeight:40)
         }
+    }
+}
+
+// The same child tree stays mounted as a window changes shape.
+struct AdaptivePair<Content:View>:View {
+    let wide:Bool
+    @ViewBuilder var content:()->Content
+    var body:some View {
+        let layout = wide ? AnyLayout(HStackLayout(alignment:.top,spacing:12))
+                          : AnyLayout(VStackLayout(spacing:12))
+        layout { content() }
+    }
+}
+
+// Flow by the width proposed by the parent, including sheets and split windows.
+// One card per row on a narrow display or when the text size needs more space.
+struct CardGrid<Content:View>:View {
+    @ScaledMetric(relativeTo:.body) private var minimum:CGFloat = 304
+    @ViewBuilder var content:()->Content
+
+    var body:some View {
+        LazyVGrid(columns:[GridItem(.adaptive(minimum:max(292,minimum)),spacing:12,alignment:.top)],
+                  alignment:.leading,spacing:12,content:content)
     }
 }

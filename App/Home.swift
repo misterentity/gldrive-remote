@@ -4,6 +4,7 @@ struct Home: View {
     @Environment(Remote.self) var remote
     @AppStorage("dashboard.hidden") private var hiddenCards = ""
     private func show(_ card:String)->Bool { !hiddenCards.split(separator:",").contains(Substring(card)) }
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var wishes = WishStore()
     @State private var path = [Route]()
     @State private var selection = "Overview"
@@ -59,7 +60,7 @@ struct Home: View {
             } label: {
                 HStack(spacing:6) {
                     Text(">_").foregroundStyle(Color.signature)
-                    Text("GLDRIVE")
+                    if !typeSize.isAccessibilitySize { Text("GLDRIVE") }
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityLabel("Replay GlDrive ASCII eye")
             Divider().frame(height:16)
@@ -84,13 +85,45 @@ struct Home: View {
             Button { if readOnly { showingSummary = true } else { path.append(.group("Alerts & problems")) } } label: {
                 HStack(spacing:3) { Image(systemName:"bell"); if alerts > 0 { Text("\(alerts)") } }
                     .font(.subheadline).foregroundStyle(alerts > 0 ? Color.warning : .dim)
+                    .frame(minWidth:44,minHeight:44).contentShape(Rectangle())
             }.accessibilityLabel("Alerts \(alerts)")
-            Button { path.append(.device) } label: { Image(systemName:"iphone") }.accessibilityLabel("Device settings")
-        }.font(.system(.headline,design:.monospaced,weight:.bold)).padding(.horizontal,14).padding(.vertical,12).background(.white)
+            Button { path.append(.device) } label: { Image(systemName:"iphone").frame(width:44,height:44).contentShape(Rectangle()) }.accessibilityLabel("Device settings")
+        }.font(.system(.headline,design:.monospaced,weight:.bold)).padding(.leading,14).padding(.trailing,5).padding(.vertical,3).background(Color.sheet)
     }
     var body: some View {
+        GeometryReader { bounds in
+            let layout = DashboardLayout(width:bounds.size.width,largeText:typeSize >= .xxLarge,
+                                         leading:bounds.safeAreaInsets.leading,trailing:bounds.safeAreaInsets.trailing)
+            VStack(spacing:0) {
+                strip
+                HStack(spacing:0) {
+                    if layout.sidebar {
+                        sidebar
+                        Divider()
+                    }
+                    workspace(layout)
+                }
+                if !layout.sidebar && !layout.sideTabs {
+                    Divider()
+                    HStack(spacing:0) { tabs(vertical:false) }
+                        .buttonStyle(.plain).background(Color.sheet)
+                }
+            }
+        }
+        .background(Color.sheet).environment(wishes)
+        .onChange(of:readOnly) { _,offline in
+            path.removeAll()
+            if offline { wishes = WishStore() }
+            else { openShortcut() }
+        }
+        .onChange(of:remote.shortcut,initial:true) { openShortcut() }
+        .alert("Saved overview",isPresented:$showingSummary) {
+            Button("Reconnect") { remote.reconnect() }
+            Button("Close",role:.cancel) {}
+        } message: { Text("Alerts and problems · \(alerts)\nDisk free · \(values[.disk]?.0 ?? "—")\nReconnect to see live details.") }
+    }
+    private func workspace(_ layout:DashboardLayout) -> some View {
         VStack(spacing:0) {
-            strip
             if let hint = remote.offlineHint {
                 Button { path.append(.device) } label: {
                     Label(hint,systemImage:"network.slash").font(.caption).multilineTextAlignment(.leading)
@@ -108,127 +141,185 @@ struct Home: View {
             }
             Divider()
             NavigationStack(path:$path) {
-                ScrollView {
-                    LazyVStack(spacing:12) {
-                        switch selection {
-                        case "Overview":
-                            HStack {
-                                Text("Overview").font(.headline)
-                                Spacer()
-                                NavigationLink { DashboardChoices() } label: { Label("Customize",systemImage:"slider.horizontal.3").font(.footnote.bold()) }
+                TabView(selection:Binding(get:{ selection },set:{ tab in
+                    filter = .all
+                    selection = tab
+                })) {
+                    ForEach(pages.indices,id:\.self) { index in
+                        Tab(pages[index],systemImage:icons[index],value:pages[index]) {
+                            Group {
+                                if selection == pages[index] { pageContent(layout) }
                             }
-                            if show("Summary") { deck }
-                            if !readOnly && show("Shortcuts") { PinnedBar(); quickLinks }
-                            if !readOnly && show("Recent activity") { RecentActivity() }
-                            if let problem = remote.lastProblem { Text(problem).font(.footnote).foregroundStyle(Color.warning) }
-                            if show("Bandwidth") && !remote.rates.isEmpty { SpeedGraph(points:remote.rates) }
-                            if show("Transfers") && !active.isEmpty { rows(active,"Active transfers","downloads") }
-                            if show("Races") && !spread["jobs"].array.isEmpty { rows(spread["jobs"].array,"Active races","spread") }
-                            if show("Sites") { SiteBoard() }
-                            if show("Reports") { shortcuts(["stats.summary","ops.timeline"]) }
-                        case "Servers":
-                            SiteBoard()
-                            if !readOnly && remote.tool("config_patch") != nil && remote.tool("credentials_manage") != nil {
-                                NavigationLink(value:Route.newServer) { Label("Add a server",systemImage:"plus").rowStyle() }
-                            }
-                            groupLink("Servers","All server controls")
-                        case "Races":
-                            RaceBoard(readOnly:readOnly)
-                            groupLink("Races","All race controls")
-                        case "Downloads":
-                            DownloadBoard(initial:filter,readOnly:readOnly)
-                            groupLink("Downloads","All download controls")
-                        default:
-                            if readOnly { DeviceViewLink() } else { more }
+                            .toolbar(layout.sideTabs ? .visible : .hidden,for:.tabBar)
                         }
-                    }.padding(12).frame(maxWidth:680).frame(maxWidth:.infinity)
-                }.id(selection).background(Color.canvas).refreshable { remote.reload() }
-                    .toolbar(.hidden,for:.navigationBar)
-                    .navigationDestination(for:Route.self) { route in
-                        switch route {
-                        case .station("voice"): VoiceDesk()
-                        case .station(let page): CompanionPage(page:page)
-                        case .pre(let term): PreBrowser(seed:term)
-                        case .preDetail(let item): PreDetail(row:item)
-                        case .upcoming, .group("Upcoming"): Upcoming()
-                        case .program(let item): ProgramInfo(row:item)
-                        case .feed: ReleaseFeed()
-                        case .group("Notifications") where remote.tool("notifications.list") != nil: ReleaseFeed()
-                        case .group("Search") where remote.tool("search.query") != nil: SiteSearch()
-                        case .group("Wishlist") where remote.tool("wishlist.list") != nil: WishlistScreen()
-                        case .group("Remote files") where remote.tool("ftp.list") != nil: FilesHome()
-                        case .group("IRC") where remote.tool("irc.status") != nil:
-                            DeskPage(title:"IRC",group:"IRC") { SiteBoard(irc:true) }
-                        case .channels(let site): ChannelBoard(site:site)
-                        case .group("Statistics") where remote.tool("stats.summary") != nil: Insights("stats.summary")
-                        case .group("Activity") where remote.tool("ops.timeline") != nil: Insights("ops.timeline")
-                        case .group("Release dossier") where remote.tool("release.trace") != nil: Insights("release.trace")
-                        case .group("Library") where remote.tool("library.index") != nil: LibraryDesk()
-                        case .group("Plex") where remote.tool("plex.status") != nil: PlexDesk()
-                        case .group("Extractor") where remote.tool("extractor.state") != nil: ArchiveDesk()
-                        case .group("Tuning agent") where remote.tool("agent_status") != nil: AgentDesk()
-                        case .group("Desktop app") where remote.tool("app.status") != nil: ComputerDesk()
-                        case .action("app.status",_): ComputerDesk()
-                        case .group("Credentials") where remote.tool("credentials_manage") != nil: CredentialDesk()
-                        case .group(let name), .tools(let name): ToolGroup(name:name)
-                        case .find(let q,let site,let id): SiteSearch(query:q,site:site,wishID:id)
-                        case .wishes: WishlistScreen()
-                        case .matches: WantedScreen()
-                        case .wishInfo(let id): WishInfo(id:id)
-                        case .episodes(let id,let title): SeasonScreen(id:id,title:title)
-                        case .release(let row,let id): ReleaseScreen(row:row,wishID:id)
-                        case .raceSetup(let seed): RaceSetup(seed:seed)
-                        case .raceQueue(let row): QueuedRace(row:row)
-                        case .racesLive(let row): RaceScreen(row:row)
-                        case .history: RaceHistory()
-                        case .advanced(let name,let args): Operation(name:name,seed:args)
-                        case .advancedFile(let row): Inspector(family:"ftp",row:row)
-                        case .action(let name,let args) where ["stats.summary","spread.report","release.trace","ops.timeline","ops.incidents"].contains(name) && args["section"] == nil: Insights(name,args)
-                        case .action(let name,let args): Operation(name:name,seed:args)
-                        case .detail(let family,let row):
-                            if readOnly {
-                                ScrollView { Tree(value:row).padding() }.navigationTitle("Saved details").navigationBarTitleDisplayMode(.inline)
-                            } else if family == "search" || family == "ftp" { ReleaseScreen(row:row,wishID:"") }
-                            else if family == "spread" && row["requestId"] != .null { QueuedRace(row:row) }
-                            else if family == "spread" { RaceScreen(row:row) }
-                            else if family == "servers" { SiteHealth(site:row["id"].text) }
-                            else { Inspector(family:family,row:row) }
-                        case .device: DeviceView()
-                        case .settings: ConfigurationView()
-                        case .newServer: ServerEditor()
-                        case .wishlist(let row): WishlistEditor(item:row)
-                        case .chat(let site,let target): Conversation(site:site,target:target)
-                        case .files(let site,let directory): FileBrowser(site:site,directory:directory)
-                        }
-                    }
-            }
-            Divider()
-            HStack(spacing:0) {
-                ForEach(pages.indices,id:\.self) { i in
-                    Button {
-                        path.removeAll(); selection = pages[i]; filter = .all
-                    } label: {
-                        VStack(spacing:5) {
-                            Image(systemName:icons[i]).font(.system(size:18,weight:.medium))
-                            Text(pages[i]).font(.caption2.bold()).lineLimit(1).minimumScaleFactor(0.75)
-                        }.frame(maxWidth:.infinity,minHeight:53)
-                            .foregroundStyle(selection == pages[i] ? Color.live : .dim)
-                            .background(selection == pages[i] ? Color.liveTint : .white)
-                            .overlay(alignment:.top) { if selection == pages[i] { Color.live.frame(height:2) } }
                     }
                 }
-            }.buttonStyle(.plain).background(.white)
-        }.background(.white).environment(wishes)
-            .onChange(of:readOnly) { _,offline in
-                path.removeAll()
-                if offline { wishes = WishStore() }
-                else { openShortcut() }
+                .tabViewStyle(.tabBarOnly)
+                .toolbar(.hidden,for:.navigationBar)
+                .navigationDestination(for:Route.self) { route in
+                    switch route {
+                    case .station("voice"): VoiceDesk()
+                    case .station(let page): CompanionPage(page:page)
+                    case .pre(let term): PreBrowser(seed:term)
+                    case .preDetail(let item): PreDetail(row:item)
+                    case .upcoming, .group("Upcoming"): Upcoming()
+                    case .program(let item): ProgramInfo(row:item)
+                    case .feed: ReleaseFeed()
+                    case .group("Notifications") where remote.tool("notifications.list") != nil: ReleaseFeed()
+                    case .group("Search") where remote.tool("search.query") != nil: SiteSearch()
+                    case .group("Wishlist") where remote.tool("wishlist.list") != nil: WishlistScreen()
+                    case .group("Remote files") where remote.tool("ftp.list") != nil: FilesHome()
+                    case .group("IRC") where remote.tool("irc.status") != nil:
+                        DeskPage(title:"IRC",group:"IRC") { SiteBoard(irc:true) }
+                    case .channels(let site): ChannelBoard(site:site)
+                    case .group("Statistics") where remote.tool("stats.summary") != nil: Insights("stats.summary")
+                    case .group("Activity") where remote.tool("ops.timeline") != nil: Insights("ops.timeline")
+                    case .group("Release dossier") where remote.tool("release.trace") != nil: Insights("release.trace")
+                    case .group("Library") where remote.tool("library.index") != nil: LibraryDesk()
+                    case .group("Plex") where remote.tool("plex.status") != nil: PlexDesk()
+                    case .group("Extractor") where remote.tool("extractor.state") != nil: ArchiveDesk()
+                    case .group("Tuning agent") where remote.tool("agent_status") != nil: AgentDesk()
+                    case .group("Desktop app") where remote.tool("app.status") != nil: ComputerDesk()
+                    case .action("app.status",_): ComputerDesk()
+                    case .group("Credentials") where remote.tool("credentials_manage") != nil: CredentialDesk()
+                    case .group(let name), .tools(let name): ToolGroup(name:name)
+                    case .find(let q,let site,let id): SiteSearch(query:q,site:site,wishID:id)
+                    case .wishes: WishlistScreen()
+                    case .matches: WantedScreen()
+                    case .wishInfo(let id): WishInfo(id:id)
+                    case .episodes(let id,let title): SeasonScreen(id:id,title:title)
+                    case .release(let row,let id): ReleaseScreen(row:row,wishID:id)
+                    case .raceSetup(let seed): RaceSetup(seed:seed)
+                    case .raceQueue(let row): QueuedRace(row:row)
+                    case .racesLive(let row): RaceScreen(row:row)
+                    case .history: RaceHistory()
+                    case .advanced(let name,let args): Operation(name:name,seed:args)
+                    case .advancedFile(let row): Inspector(family:"ftp",row:row)
+                    case .action(let name,let args) where ["stats.summary","spread.report","release.trace","ops.timeline","ops.incidents"].contains(name) && args["section"] == nil: Insights(name,args)
+                    case .action(let name,let args): Operation(name:name,seed:args)
+                    case .detail(let family,let row):
+                        if readOnly {
+                            ScrollView { Tree(value:row).padding() }.navigationTitle("Saved details").navigationBarTitleDisplayMode(.inline)
+                        } else if family == "search" || family == "ftp" { ReleaseScreen(row:row,wishID:"") }
+                        else if family == "spread" && row["requestId"] != .null { QueuedRace(row:row) }
+                        else if family == "spread" { RaceScreen(row:row) }
+                        else if family == "servers" { SiteHealth(site:row["id"].text) }
+                        else { Inspector(family:family,row:row) }
+                    case .device: DeviceView()
+                    case .settings: ConfigurationView()
+                    case .newServer: ServerEditor()
+                    case .wishlist(let row): WishlistEditor(item:row)
+                    case .chat(let site,let target): Conversation(site:site,target:target)
+                    case .files(let site,let directory): FileBrowser(site:site,directory:directory)
+                    }
+                }
             }
-            .onChange(of:remote.shortcut,initial:true) { openShortcut() }
-            .alert("Saved overview",isPresented:$showingSummary) {
-                Button("Reconnect") { remote.reconnect() }
-                Button("Close",role:.cancel) {}
-            } message: { Text("Alerts and problems · \(alerts)\nDisk free · \(values[.disk]?.0 ?? "—")\nReconnect to see live details.") }
+        }
+    }
+    private func pageContent(_ layout:DashboardLayout) -> some View {
+        ScrollView {
+            LazyVStack(spacing:12) {
+                switch selection {
+                case "Overview":
+                    HStack {
+                        Text("Overview").font(.headline)
+                        Spacer()
+                        NavigationLink { DashboardChoices() } label: { Label("Customize",systemImage:"slider.horizontal.3").font(.footnote.bold()) }
+                    }
+                    if !readOnly && show("Shortcuts") { PinnedBar() }
+                    if show("Summary") && !readOnly && show("Shortcuts") {
+                        AdaptivePair(wide:layout.pairedPanels) {
+                            deck.frame(maxWidth:.infinity)
+                            quickLinks(compact:layout.pairedPanels || layout.sideTabs).frame(maxWidth:.infinity)
+                        }
+                    } else if show("Summary") { deck }
+                    else if !readOnly && show("Shortcuts") { quickLinks(compact:layout.sideTabs) }
+                    if let problem = remote.lastProblem { Text(problem).font(.footnote).foregroundStyle(Color.warning) }
+                    let activity = !readOnly && show("Recent activity") && !transfers.isEmpty
+                    let speed = show("Bandwidth") && !remote.rates.isEmpty
+                    if activity || speed {
+                        AdaptivePair(wide:layout.pairedPanels) {
+                            if activity { RecentActivity() }
+                            if speed { SpeedGraph(points:remote.rates) }
+                        }
+                    }
+                    let hasActive = show("Transfers") && !active.isEmpty
+                    let hasRaces = show("Races") && !spread["jobs"].array.isEmpty
+                    if hasActive || hasRaces {
+                        AdaptivePair(wide:layout.pairedPanels) {
+                            if hasActive { rows(active,"Active transfers","downloads") }
+                            if hasRaces { rows(spread["jobs"].array,"Active races","spread") }
+                        }
+                    }
+                    if show("Sites") { SiteBoard() }
+                    if show("Reports") { shortcuts(["stats.summary","ops.timeline"]) }
+                case "Servers":
+                    SiteBoard()
+                    if !readOnly && remote.tool("config_patch") != nil && remote.tool("credentials_manage") != nil {
+                        NavigationLink(value:Route.newServer) { Label("Add a server",systemImage:"plus").rowStyle() }
+                    }
+                    groupLink("Servers","All server controls")
+                case "Races":
+                    RaceBoard(readOnly:readOnly)
+                    groupLink("Races","All race controls")
+                case "Downloads":
+                    DownloadBoard(initial:filter,readOnly:readOnly)
+                    groupLink("Downloads","All download controls")
+                default:
+                    if readOnly { DeviceViewLink() } else { more }
+                }
+            }.padding(12).frame(maxWidth:1024).frame(maxWidth:.infinity)
+        }.id(selection).background(Color.canvas).refreshable { remote.reload() }
+    }
+    private var sidebar:some View {
+        ScrollView {
+            VStack(spacing:3) {
+                tabs(vertical:true)
+                if !readOnly {
+                    Divider().padding(.horizontal,12).padding(.vertical,4)
+                    sideLink("Search","magnifyingglass","search.query",.find("","",""))
+                    sideLink("Wishlist","star","wishlist.list",.wishes)
+                    sideLink("Storage","externaldrive","companion.overview",.station("storage"))
+                }
+            }.padding(.vertical,4)
+        }.frame(width:DashboardLayout.railWidth).scrollIndicators(.hidden)
+            .buttonStyle(.plain).background(Color.sheet)
+    }
+    @ViewBuilder private func sideLink(_ name:String,_ icon:String,_ tool:String,_ route:Route) -> some View {
+        if remote.tool(tool) != nil {
+            Button { path = [route] } label: {
+                tabLabel(name,icon,selected:path.first == route,vertical:true)
+            }.accessibilityAddTraits(path.first == route ? .isSelected : [])
+        }
+    }
+    private func tabs(vertical:Bool) -> some View {
+        ForEach(pages.indices,id:\.self) { i in
+            let selected = selection == pages[i] && (!vertical || !isSideDestination)
+            Button {
+                path.removeAll()
+                selection = pages[i]
+                filter = .all
+            } label: {
+                tabLabel(pages[i],icons[i],selected:selected,vertical:vertical)
+            }.accessibilityAddTraits(selected ? .isSelected : [])
+        }
+    }
+    private var isSideDestination:Bool {
+        guard let first = path.first else { return false }
+        return first == .find("","","") || first == .wishes || first == .station("storage")
+    }
+    private func tabLabel(_ name:String,_ icon:String,selected:Bool,vertical:Bool) -> some View {
+        VStack(spacing:4) {
+            Image(systemName:icon).font(.system(size:18,weight:.medium))
+            Text(name).font(.caption2.bold()).lineLimit(1).minimumScaleFactor(0.75)
+        }.frame(maxWidth:.infinity,minHeight:vertical ? 56 : 53)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .foregroundStyle(selected ? Color.live : .dim)
+            .background(selected ? Color.liveTint : Color.sheet)
+            .overlay(alignment:vertical ? .leading : .top) {
+                if selected { Color.live.frame(width:vertical ? 3 : nil,height:vertical ? nil : 2) }
+            }
+            .contentShape(Rectangle())
     }
     private func openShortcut() {
         guard !readOnly,!remote.shortcut.isEmpty else { return }
@@ -236,6 +327,8 @@ struct Home: View {
         switch remote.shortcut {
         case "/voice", "/discover", "/briefing", "/recovery", "/storage", "/performance", "/tasks", "/rules", "/console", "/pins":
             path = [.station(String(remote.shortcut.dropFirst()))]
+        case "/alerts": path = [.group("Alerts & problems")]
+        case "/approvals" where remote.tool("approvals.list") != nil: path = [.group("Approvals")]
         case "/races": selection = "Races"; path = []
         case "/feed" where remote.tool("notifications.list") != nil: path = [.feed]
         case "/downloads": selection = "Downloads"; filter = .all; path = []
@@ -245,32 +338,26 @@ struct Home: View {
         default: break
         }
     }
-    private var quickLinks: some View {
-        VStack(spacing:8) {
-            HStack(spacing:8) {
-                shortcut("Discover","magnifyingglass","search.query",.station("discover"))
-                shortcut("Wishlist","star","wishlist.list",.wishes)
-                shortcut("Files","folder","ftp.list",.group("Remote files"))
-            }
-            HStack(spacing:8) {
-                shortcut("PreDB","clock.arrow.circlepath","app.status",.pre(""))
-                shortcut("Upcoming","calendar","wishlist.list",.upcoming)
-                shortcut("Notifications","bell.badge","notifications.list",.feed)
-            }
-            HStack(spacing:8) {
-                shortcut("Briefing","sun.horizon","alerts.digest",.station("briefing"))
-                shortcut("Recovery","wrench.and.screwdriver","app.status",.station("recovery"))
-                shortcut("Tasks","checklist","app.jobs",.station("tasks"))
-            }
+    private func quickLinks(compact:Bool = false) -> some View {
+        LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:8),count:typeSize.isAccessibilitySize ? 2 : 3),spacing:8) {
+            shortcut("Discover","magnifyingglass","search.query",.station("discover"),compact)
+            shortcut("Wishlist","star","wishlist.list",.wishes,compact)
+            shortcut("Files","folder","ftp.list",.group("Remote files"),compact)
+            shortcut("PreDB","clock.arrow.circlepath","app.status",.pre(""),compact)
+            shortcut("Upcoming","calendar","wishlist.list",.upcoming,compact)
+            shortcut("Notifications","bell.badge","notifications.list",.feed,compact)
+            shortcut("Briefing","sun.horizon","alerts.digest",.station("briefing"),compact)
+            shortcut("Recovery","wrench.and.screwdriver","app.status",.station("recovery"),compact)
+            shortcut("Tasks","checklist","app.jobs",.station("tasks"),compact)
         }
     }
-    @ViewBuilder private func shortcut(_ title:String,_ icon:String,_ tool:String,_ route:Route) -> some View {
+    @ViewBuilder private func shortcut(_ title:String,_ icon:String,_ tool:String,_ route:Route,_ compact:Bool) -> some View {
         if remote.tool(tool) != nil {
             NavigationLink(value:route) {
                 VStack(spacing:6) {
                     Image(systemName:icon).font(.title3)
-                    Text(title).font(.footnote.bold()).lineLimit(1).minimumScaleFactor(0.78)
-                }.frame(maxWidth:.infinity,minHeight:72).background(.white,in:.rect(cornerRadius:9))
+                    Text(title).font(.footnote.bold()).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
+                }.padding(.horizontal,3).frame(maxWidth:.infinity,minHeight:compact ? 60 : 72).background(Color.sheet,in:.rect(cornerRadius:9))
                     .overlay(RoundedRectangle(cornerRadius:9).strokeBorder(Color.edge))
             }
         }
@@ -284,7 +371,7 @@ struct Home: View {
             }
             StationLinks(query:query)
             if query.isEmpty {
-                quickLinks
+                quickLinks()
                 ForEach(groups.sorted(),id:\.self) { group in groupLink(group,group) }
                 NavigationLink(value:Route.device) { Label("This iPhone",systemImage:"iphone").rowStyle() }
             } else {
@@ -321,7 +408,7 @@ private struct DeviceViewLink: View {
 extension View {
     func rowStyle() -> some View {
         self.font(.subheadline.weight(.semibold)).frame(maxWidth:.infinity,alignment:.leading)
-            .padding(14).background(.white,in:.rect(cornerRadius:6))
+            .padding(14).background(Color.sheet,in:.rect(cornerRadius:6))
             .overlay(RoundedRectangle(cornerRadius:6).strokeBorder(Color.edge))
     }
 }
@@ -333,12 +420,23 @@ struct LiveRow: View {
         let tint:Color = status == "Failed" ? .failure : status == "Held" ? .warning : ["Connected","Mounted","Completed"].contains(status) ? .good : family == "spread" ? .signature : .live
         let pool = row["pool"]
         VStack(alignment:.leading,spacing:7) {
-            HStack {
-                Circle().fill(tint).frame(width:7,height:7)
-                Text(row.label.isEmpty ? "Details" : row.label).font(.system(.subheadline,design:.monospaced,weight:.semibold)).lineLimit(2)
-                Spacer(minLength:0)
-                Text(status).micro().foregroundStyle(tint)
-                Image(systemName:"chevron.right").font(.caption2).foregroundStyle(Color.dim)
+            let title = Text(row.label.isEmpty ? "Details" : row.label)
+                .font(.system(.subheadline,design:.monospaced,weight:.semibold))
+            let indicator = Circle().fill(tint).frame(width:7,height:7)
+            let state = Text(status).micro().foregroundStyle(tint)
+            let chevron = Image(systemName:"chevron.right").font(.caption2).foregroundStyle(Color.dim)
+            ViewThatFits(in:.horizontal) {
+                HStack {
+                    indicator
+                    title.fixedSize()
+                    Spacer(minLength:4)
+                    state.fixedSize()
+                    chevron
+                }
+                VStack(alignment:.leading,spacing:6) {
+                    HStack { indicator; state; Spacer(); chevron }
+                    title.lineLimit(3).multilineTextAlignment(.leading)
+                }
             }
             if family == "servers" {
                 HStack {
@@ -352,6 +450,6 @@ struct LiveRow: View {
                 HStack { Text(row["serverName"].text); Spacer(); Text(percent,format:.percent.precision(.fractionLength(1))) }
                     .font(.caption.monospacedDigit()).foregroundStyle(Color.dim)
             }
-        }.padding(13).contentShape(Rectangle())
+        }.padding(13).frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
     }
 }

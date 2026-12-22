@@ -4,6 +4,7 @@ struct DeviceView: View {
     @AppStorage("introFrequency") private var frequency = IntroFrequency.unlock
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(Remote.self) var remote
+    @AppStorage("appearance") private var appearance = "light"
     @State var confirm = false
     var body: some View {
         @Bindable var device = remote
@@ -51,6 +52,11 @@ struct DeviceView: View {
                 }
             } header: { Text("Startup") } footer: {
                 Text(reduceMotion ? "Reduce Motion is on. Use Replay to see the eye." : "Tap the GLDRIVE logo to replay. Tap the animation to skip.")
+            }
+            Section("Appearance") {
+                Picker("Theme",selection:$appearance) {
+                    Text("Light").tag("light"); Text("Dark").tag("dark"); Text("Match iPhone").tag("system")
+                }
             }
             UpdateChoices()
             Section {
@@ -140,6 +146,9 @@ struct ToolGroup: View {
                 }
                 if name == "Settings", remote.tool("config_get") != nil {
                     NavigationLink(value:Route.settings) { Label("Browse desktop settings",systemImage:"gearshape").rowStyle() }
+                    if remote.tool("config_history") != nil {
+                        NavigationLink { SettingsHistory() } label: { Label("Settings history",systemImage:"clock.arrow.circlepath").rowStyle() }
+                    }
                 }
                 ForEach([true,false],id:\.self) { read in
                     let items = tools.filter { $0.readOnly == read && $0.operation != "approvals.decide" }
@@ -199,7 +208,7 @@ struct Inspector: View {
         }
         ScrollView {
             LazyVStack(alignment:.leading,spacing:9) {
-                LiveRow(family:family,row:liveRow).background(.white)
+                LiveRow(family:family,row:liveRow).background(Color.sheet)
                 if family == "downloads" { DownloadSummary(row:liveRow); ReleaseLookup(row:liveRow); TransferRate(row:liveRow,chart:true); DownloadJourney(item:liveRow) }
                 if family == "spread" { RaceDestinations(race:liveRow) }
                 if family == "downloads" || family == "spread" {
@@ -212,13 +221,13 @@ struct Inspector: View {
                 if family == "wishlist" && remote.tool("wishlist.upsert") != nil {
                     NavigationLink(value:Route.wishlist(row)) { Label("Edit title and quality",systemImage:"pencil").rowStyle() }
                 }
-                if family == "approvals" { Tree(value:row).padding(12).background(.white) }
+                if family == "approvals" { Tree(value:row).padding(12).background(Color.sheet) }
                 if family == "servers" && remote.tool("search.query") != nil {
                     JumpLink(title:"Search this site",icon:"magnifyingglass",route:.find("",row["id"].text,""))
                 }
                 if family == "servers" && remote.tool("ftp.list") != nil { NavigationLink(value:Route.files(row["id"].text,"/")) { Label("Browse files",systemImage:"folder").rowStyle() } }
                 if !failure.isEmpty { Text(failure).font(.caption).foregroundStyle(Color.warning) }
-                DisclosureGroup("Details") { Tree(value:current ?? row) }.padding(12).background(.white)
+                DisclosureGroup("Details") { Tree(value:current ?? row) }.padding(12).background(Color.sheet)
                 ForEach(tools,id:\.operation) { ToolLink(tool:$0,seed:seed) }
             }.padding(12)
         }.background(Color.canvas).navigationTitle(SectionInfo.name(family)).navigationBarTitleDisplayMode(.inline)
@@ -444,7 +453,7 @@ struct Operation: View {
                         Text(days == 1 ? "1 day" : "\(days) days").font(.footnote.bold())
                             .frame(maxWidth:.infinity,minHeight:42)
                             .foregroundStyle(binding.wrappedValue == String(days) ? Color.white : .live)
-                            .background(binding.wrappedValue == String(days) ? Color.live : .liveTint,in:.rect(cornerRadius:5))
+                            .background(binding.wrappedValue == String(days) ? Color.liveFill : .liveTint,in:.rect(cornerRadius:5))
                     }.disabled(!progress.isEmpty || !remote.connected)
                 }
             }

@@ -107,7 +107,7 @@ struct Conversation: View {
                         }
                     }
                 }.padding(12)
-            }.defaultScrollAnchor(.bottom).background(.white).refreshable { await fetch() }
+            }.defaultScrollAnchor(.bottom).background(Color.sheet).refreshable { await fetch() }
             if !issue.isEmpty { Text(issue).font(.caption).foregroundStyle(Color.failure) }
             if target != "*" && remote.tool("irc.send") != nil {
                 HStack {
@@ -120,6 +120,9 @@ struct Conversation: View {
         }.navigationTitle(target).navigationBarTitleDisplayMode(.inline)
             .searchable(text:$search,prompt:"Search last 200 messages")
             .toolbar {
+                if target.hasPrefix("#") || target.hasPrefix("&"), remote.tool("irc.status") != nil {
+                    NavigationLink { ChannelInfo(site:site,target:target) } label: { Image(systemName:"person.2").accessibilityLabel("Topic and members") }
+                }
                 if (target.hasPrefix("#") || target.hasPrefix("&")), remote.tool("irc.part") != nil {
                     Button("Leave") { leaving = true }
                 }

@@ -154,7 +154,7 @@ struct TitleTile:View {
                 if !expanded { Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Color.dim) }
             }
             if expanded && !row["plot"].text.isEmpty { Text(row["plot"].text).font(.subheadline).foregroundStyle(Color.ink).textSelection(.enabled) }
-        }.multilineTextAlignment(.leading).padding(12).background(.white,in:.rect(cornerRadius:10))
+        }.multilineTextAlignment(.leading).padding(12).background(Color.sheet,in:.rect(cornerRadius:10))
             .overlay(RoundedRectangle(cornerRadius:10).strokeBorder(Color.edge)).contentShape(Rectangle())
     }
 }

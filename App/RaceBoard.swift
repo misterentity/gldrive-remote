@@ -33,8 +33,10 @@ struct RaceBoard:View {
                    counts:["All":jobs.count+waits.count,"Active":jobs.count,"Queue":waits.count])
             if mode != "Queue" && !matching.isEmpty {
                 Text("Active races").micro().foregroundStyle(Color.dim)
-                ForEach(matching,id:\.self) { row in
-                    NavigationLink(value:Route.detail("spread",row)) { RaceCard(row:row) }.buttonStyle(.plain)
+                CardGrid {
+                    ForEach(matching,id:\.self) { row in
+                        NavigationLink(value:Route.detail("spread",row)) { RaceCard(row:row) }.buttonStyle(.plain)
+                    }
                 }
             }
             if mode != "Active" && (!waits.isEmpty || !site.isEmpty) {
@@ -46,8 +48,10 @@ struct RaceBoard:View {
                     Spacer()
                     SiteMenu(selection:$site)
                 }
-                ForEach(queued,id:\.self) { row in
-                    NavigationLink(value:Route.detail("spread",row)) { RaceCard(row:row) }.buttonStyle(.plain)
+                CardGrid {
+                    ForEach(queued,id:\.self) { row in
+                        NavigationLink(value:Route.detail("spread",row)) { RaceCard(row:row) }.buttonStyle(.plain)
+                    }
                 }
             }
             if (mode == "Queue" || matching.isEmpty) && (mode == "Active" || queued.isEmpty) {
@@ -166,7 +170,7 @@ struct QueuedRace:View {
                                     }
                                 }
                                 Text("Keep at least two sites. The source and sites with partial files must stay in the race.").font(.footnote).foregroundStyle(Color.dim)
-                            }.padding(12).background(.white,in:.rect(cornerRadius:8))
+                            }.padding(12).background(Color.sheet,in:.rect(cornerRadius:8))
                         }
                         TransferControls(family:"spread",row:current) { _,close in if close { dismiss() } }
                     }

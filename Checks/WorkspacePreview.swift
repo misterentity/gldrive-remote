@@ -57,7 +57,43 @@ enum WorkspacePreview {
         }
         return .object(["total":.number(4),"folders":.list(files)])
     }()
+    // Desktop settings, history and sharing samples for the administration forms.
+    static let forms:J = try! JSONDecoder().decode(J.self,from:Data(#"""
+    {"config_schema":{"schema":{"type":"object","properties":{"servers":{"type":"array","items":{"type":"object","properties":{
+        "id":{"type":"string"},"name":{"type":"string"},"enabled":{"type":"boolean"},"ftpEnabled":{"type":"boolean"},"speedLimitKbps":{"type":"integer"},
+        "connection":{"type":"object","properties":{"host":{"type":"string"},"port":{"type":"integer"},"username":{"type":"string"},"passivePorts":{"type":"array","items":{"type":"integer"}}}},
+        "pool":{"type":"object","properties":{"loginCap":{"type":"integer"},"loginHeadroom":{"type":"integer"}}},
+        "irc":{"type":"object","properties":{"enabled":{"type":"boolean"},"channels":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"autoJoin":{"type":"boolean"}}}},"announceRules":{"type":"array","items":{"type":"object","properties":{"channel":{"type":"string"},"pattern":{"type":"string"},"autoRace":{"type":"boolean"},"enabled":{"type":"boolean"}}}}}},
+        "spreadSite":{"type":"object","properties":{"sections":{"type":"object","additionalProperties":{"type":"string"}},
+          "skiplist":{"type":"array","items":{"type":"object","properties":{"pattern":{"type":"string"},"isRegex":{"type":"boolean"},"action":{"type":"integer","enum":[0,1,2,3],"x-enumNames":["Allow","Deny","Unique","Similar"]},"section":{"type":"string"}}}},
+          "sectionMappings":{"type":"array","items":{"type":"object","properties":{"ircSection":{"type":"string"},"remoteSection":{"type":"string"},"path":{"type":"string"},"triggerRegex":{"type":"string"},"enabled":{"type":"boolean"}}}}}}}}}}}},
+     "config_get":{"revision":"sample","value":{"enabled":true,"targets":[],"servers":[{"id":"a","name":"Atlas","enabled":true,"ftpEnabled":true,"speedLimitKbps":0,"connection":{"host":"atlas.example","port":21,"username":"guest","passivePorts":[]},"pool":{"loginCap":4,"loginHeadroom":1},
+        "irc":{"enabled":true,"channels":[{"name":"#announcements","autoJoin":true}],"announceRules":[]},
+        "spreadSite":{"sections":{"TV":"/tv","MOVIES":"/movies"},"skiplist":[{"pattern":"*.sample.*","isRegex":false,"action":1,"section":""},{"pattern":"*.2160p.*","isRegex":false,"action":0,"section":"TV"}],"sectionMappings":[{"ircSection":"TV-HD","remoteSection":"TV","path":"/tv","triggerRegex":".*","enabled":true}]}}]}},
+     "config_preview":{"servers":[]},"config_patch":{},"config_restore":{},"credentials_manage":{},"plex.invite":{},"plex.revoke":{},"plex.update_share":{},"library.import":{},"irc.topic":{},
+     "config_history":{"versions":[{"number":12,"atUtc":"2026-12-20T17:00:00Z","actor":"GlDrive settings","diff":[{"pointer":"/downloads/retries","before":"3","after":"5"}]}]},
+     "plex.libraries":[{"title":"Movies","type":"movie"},{"title":"TV shows","type":"show"},{"title":"Music","type":"artist"}],
+     "irc.status":{"currentNick":"guest","channels":[{"name":"#announcements","topic":"Welcome to Atlas","nicks":["@Host","Guest","Visitor"]}],"targets":["#announcements"],"unreadTargets":[]},
+     "agent_simulate":{"rows":[{"target":"/servers/0/spreadSite/priority","previewAccepted":true}]},
+     "library.plan":{"destinationPath":"D:\\Movies\\Horizon (2025)\\Horizon (2025).mkv","expectedLength":8400000000,"identity":{"title":"Horizon","year":2025}}}
+    """#.utf8))
+    static let modes = ["site28","sections28","mapping28","skip28","new28","history28","share28","invite28","import28","simulate28","members28","closed28","device28"]
+    static func answer(_ name:String)->J? {
+        let sample = modes.contains(mode) && forms[name] != .null ? forms[name] : demo[name]
+        return sample == .null ? nil : sample
+    }
     static var mode:String { ProcessInfo.processInfo.arguments.last ?? "" }
+}
+struct PreviewNode:View {
+    let title:String
+    let pointer:String
+    var adding = false
+    @State private var store = ConfigStore()
+    var body:some View {
+        ConfigLoader(store:store) {
+            if adding { ConfigNewItem(store:store,pointer:pointer) } else { ConfigNode(store:store,title:title,pointer:pointer) }
+        }
+    }
 }
 struct PreviewHost:View {
     @State private var remote = Remote()
@@ -67,6 +103,31 @@ struct PreviewHost:View {
         Group {
             if ready {
                 NavigationStack {
+                    if WorkspacePreview.modes.contains(WorkspacePreview.mode) { forms } else { screens }
+                }.environment(remote).environment(store)
+                    .preferredColorScheme(UserDefaults.standard.string(forKey:"appearance") == "dark" ? .dark : .light)
+                    .foregroundStyle(Color.ink).tint(Color.live)
+            }
+        }.task { load() }
+    }
+    @ViewBuilder private var forms:some View {
+        switch WorkspacePreview.mode {
+        case "site28": ServerSettings(site:"a")
+        case "sections28": PreviewNode(title:"Section folders",pointer:"/servers/0/spreadSite/sections")
+        case "mapping28": PreviewNode(title:"TV-HD → TV",pointer:"/servers/0/spreadSite/sectionMappings/0")
+        case "skip28": PreviewNode(title:"Skiplist rules",pointer:"/servers/0/spreadSite/skiplist/1")
+        case "new28": PreviewNode(title:"",pointer:"/servers/0/spreadSite/skiplist",adding:true)
+        case "history28": SettingsHistory()
+        case "share28": ShareEditor(share:.object(["username":.string("Guest"),"sharedServerId":.string("1"),"sections":.list([.object(["title":.string("Movies")])])])) {}
+        case "invite28": ShareEditor {}
+        case "import28": ImportDesk()
+        case "simulate28": SimulateDesk()
+        case "members28": ChannelInfo(site:"a",target:"#announcements")
+        case "closed28": ClosedAppAlerts()
+        default: DeviceView()
+        }
+    }
+    @ViewBuilder private var screens:some View {
                     switch WorkspacePreview.mode {
                     case "suggest16": MediaCleanupPage(root:"D:\\Media",titles:[])
                     case "review16": MediaDeletionReview(rows:Array(WorkspacePreview.media["folders"].array.prefix(2)),params:["kind":.string("suggested"),"root":.string("D:\\Media")]) { _,_ in }
@@ -168,12 +229,11 @@ struct PreviewHost:View {
                     case "result": ReleaseScreen(row:WorkspacePreview.demo["search.query"].rows[0],wishID:"")
                     default: Home()
                     }
-                }.environment(remote).environment(store).preferredColorScheme(.light)
-                    .foregroundStyle(Color.ink).tint(Color.live)
-            }
-        }.task {
+    }
+    private func load() {
             guard Bundle.main.bundleIdentifier == "org.gldrive.remote.workcheck" else { return }
-            remote.catalog = (Array(WorkspacePreview.demo.fields.keys)+["companion.save_scan","companion.forget_scan","cleanup.delete","extractor.remove","extractor.add","extractor.start","extractor.clear","feed.save","feed.mark_read","feed.mute","notifications.clear","servers.stats_refresh","servers.pool_reinitialize","servers.remount","servers.unmount","irc.join","irc.reconnect","library.index_refresh","library.lookup","library.plan","agent_run","agent_abort","agent_simulate","plex.test","extractor.cancel","spread.start","spread.stop","spread.pause","spread.reset","spread.queue_site","spread.queue_remove","spread.history","spread.report","release.trace","wishlist.upsert","downloads.enqueue"]).map { .object(["name":.string($0)]) }
+            let samples:[String] = Array(Set(WorkspacePreview.demo.fields.keys).union(WorkspacePreview.forms.fields.keys))
+            remote.catalog = (samples+["companion.save_scan","companion.forget_scan","cleanup.delete","extractor.remove","extractor.add","extractor.start","extractor.clear","feed.save","feed.mark_read","feed.mute","notifications.clear","servers.stats_refresh","servers.pool_reinitialize","servers.remount","servers.unmount","irc.join","irc.reconnect","library.index_refresh","library.lookup","library.plan","agent_run","agent_abort","agent_simulate","plex.test","extractor.cancel","spread.start","spread.stop","spread.pause","spread.reset","spread.queue_site","spread.queue_remove","spread.history","spread.report","release.trace","wishlist.upsert","downloads.enqueue"]).map { .object(["name":.string($0)]) }
             UserDefaults.standard.set(WorkspacePreview.mode == "wish6",forKey:"wishGrid")
             UserDefaults.standard.set(WorkspacePreview.mode == "alerts7",forKey:"quietOn")
             remote.catalog.insert(try! JSONDecoder().decode(J.self,from:Data(#"{"name":"cleanup.scan","inputSchema":{"properties":{"kind":{"enum":["archives","empty","cache"]}}}}"#.utf8)),at:0)
@@ -186,7 +246,6 @@ struct PreviewHost:View {
             remote.connected = true
             remote.cache = WorkspacePreview.demo.fields
             ready = true
-        }
     }
 }
 #endif

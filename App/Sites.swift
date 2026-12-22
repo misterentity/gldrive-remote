@@ -15,12 +15,14 @@ struct SiteBoard:View {
         FindBox(text:$query,prompt:"Find a server")
         Facets(labels:labels,choice:$choice,counts:Dictionary(grouping:matches,by:category).mapValues(\.count))
         if rows.isEmpty { EmptyNote(title:"No servers here",icon:"server.rack",note:"Try another filter or check your desktop configuration.") }
-        ForEach(rows,id:\.self) { row in
-            let site = row["id"].text
-            NavigationLink(value:irc ? Route.channels(site) : Route.detail("servers",row)) {
-                LiveRow(family:"servers",row:row).background(.white,in:.rect(cornerRadius:8))
-                    .overlay(RoundedRectangle(cornerRadius:8).strokeBorder(Color.edge))
-            }.buttonStyle(.plain)
+        CardGrid {
+            ForEach(rows,id:\.self) { row in
+                let site = row["id"].text
+                NavigationLink(value:irc ? Route.channels(site) : Route.detail("servers",row)) {
+                    LiveRow(family:"servers",row:row).background(Color.sheet,in:.rect(cornerRadius:8))
+                        .overlay(RoundedRectangle(cornerRadius:8).strokeBorder(Color.edge))
+                }.buttonStyle(.plain)
+            }
         }
     }
 }
@@ -57,6 +59,9 @@ struct SiteHealth:View {
         if row.mounted && row["ftpEnabled"] != .flag(false) {
             if remote.tool("ftp.list") != nil { JumpLink(title:"Browse files",icon:"folder",route:.files(site,"/")) }
             if remote.tool("search.query") != nil { JumpLink(title:"Search this site",icon:"magnifyingglass",route:.find("",site,"")) }
+        }
+        if remote.tool("config_patch") != nil && remote.tool("config_schema") != nil {
+            NavigationLink { ServerSettings(site:site) } label: { Label("Edit site, sections and rules",systemImage:"slider.horizontal.3").rowStyle() }
         }
         if remote.tool("irc.status") != nil { JumpLink(title:"Channels and messages",icon:"bubble.left.and.bubble.right",route:.channels(site)) }
         ForEach(row["announceHealth"].array,id:\.self) { channel in

@@ -34,7 +34,7 @@ struct Upcoming:View {
                             shows = ""; query = ""
                         }
                     if tab != "TV" { Text("Close the calendar to see all 30 days.").font(.caption) }
-                }.padding(12).background(.white,in:.rect(cornerRadius:10))
+                }.padding(12).background(Color.sheet,in:.rect(cornerRadius:10))
                 if tab == "TV" {
                     HStack {
                         FindBox(text:$query,prompt:"Show, genre or network").submitLabel(.search).onSubmit { shows = query.trimmed }
@@ -49,7 +49,7 @@ struct Upcoming:View {
                                             Text(index == 0 ? "Today" : date.formatted(.dateTime.weekday(.abbreviated))).font(.caption.bold())
                                             Text(date.formatted(.dateTime.day())).font(.headline.monospacedDigit())
                                         }.frame(width:60,height:58).foregroundStyle(day == index ? Color.white : .ink)
-                                            .background(day == index ? Color.live : .white,in:.rect(cornerRadius:9))
+                                            .background(day == index ? Color.liveFill : Color.sheet,in:.rect(cornerRadius:9))
                                     }
                                 }
                             }
@@ -82,13 +82,15 @@ struct Upcoming:View {
         if rows.isEmpty && error.isEmpty && !store.busy {
             EmptyNote(title:"No matching titles",icon:"calendar",note:tab == "Following" ? "This calendar uses release dates and episodes saved on your PC." : "Try a different search or change the filters.")
         }
-        ForEach(rows,id:\.listingID) { row in
-            let match = store.items.first { $0.sameTitle(row) }
-            let badge = [row["releaseDate"].text,row["airtime"].text,row["network"].text].summaryLine
-            NavigationLink(value:Route.program(row)) {
-                TitleTile(row:row,badge:badge.isEmpty ? row["showStatus"].text : badge,
-                          detail:match != nil ? "On wishlist" : row["showType"].text,tint:match == nil ? .live : .good)
-            }.buttonStyle(.plain)
+        CardGrid {
+            ForEach(rows,id:\.listingID) { row in
+                let match = store.items.first { $0.sameTitle(row) }
+                let badge = [row["releaseDate"].text,row["airtime"].text,row["network"].text].summaryLine
+                NavigationLink(value:Route.program(row)) {
+                    TitleTile(row:row,badge:badge.isEmpty ? row["showStatus"].text : badge,
+                              detail:match != nil ? "On wishlist" : row["showType"].text,tint:match == nil ? .live : .good)
+                }.buttonStyle(.plain)
+            }
         }
         if tab == "TV" { SwiftUI.Link("Schedule and show data by TVMaze",destination:URL(string:"https://www.tvmaze.com/")!).font(.caption) }
         if tab == "Movies" { Text("This product uses the TMDB API but is not endorsed or certified by TMDB.").font(.caption).foregroundStyle(Color.dim) }

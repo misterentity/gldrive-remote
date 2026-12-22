@@ -1,0 +1,33 @@
+name: Screens
+on:
+  workflow_dispatch:
+  push:
+    branches: ['build-*']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: phone-forms
+            device: iPhone 17
+            screens: site28 sections28 mapping28 skip28 new28 history28 share28 invite28 import28
+          - name: phone-dark
+            device: iPhone 17
+            screens: simulate28 members28 closed28 alerts7 device28:dark site28:dark site4:dark races:dark overview:dark
+          - name: tablet
+            device: iPad Pro 11-inch (M5)
+            screens: overview site28 downloads:dark
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: |
+          xcrun simctl list devicetypes | grep -E 'iPhone 1[78]|iPad Pro' || true
+          zsh Checks/screens.sh "$RUNNER_TEMP/screens" "${{ matrix.device }}" ${{ matrix.screens }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens-${{ matrix.name }}
+          path: ${{ runner.temp }}/screens

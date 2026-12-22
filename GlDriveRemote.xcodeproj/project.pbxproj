@@ -20,7 +20,7 @@
     SDKROOT = watchos; SUPPORTED_PLATFORMS = "watchos watchsimulator"; WATCHOS_DEPLOYMENT_TARGET = 10.0;
     SWIFT_VERSION = 6.0; TARGETED_DEVICE_FAMILY = 4; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
     APP_ID_BASE = org.gldrive.remote; PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE).watchkitapp";
-    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 25; MARKETING_VERSION = 0.1;
+    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 28; MARKETING_VERSION = 0.1;
     CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; SKIP_INSTALL = YES;
     INFOPLIST_KEY_CFBundleDisplayName = GlDrive; INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(APP_ID_BASE)";
     INFOPLIST_KEY_WKApplication = YES; INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
@@ -29,7 +29,7 @@
     SDKROOT = watchos; SUPPORTED_PLATFORMS = "watchos watchsimulator"; WATCHOS_DEPLOYMENT_TARGET = 10.0;
     SWIFT_VERSION = 6.0; TARGETED_DEVICE_FAMILY = 4; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
     APP_ID_BASE = org.gldrive.remote; PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE).watchkitapp";
-    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 25; MARKETING_VERSION = 0.1;
+    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 28; MARKETING_VERSION = 0.1;
     CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; SKIP_INSTALL = YES;
     INFOPLIST_KEY_CFBundleDisplayName = GlDrive; INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(APP_ID_BASE)";
     INFOPLIST_KEY_WKApplication = YES; INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
@@ -46,17 +46,17 @@
   200000000000000000000008 = { isa = PBXCopyFilesBuildPhase; dstPath = ""; dstSubfolderSpec = 13; files = (200000000000000000000007); name = "Embed App Extensions"; };
   200000000000000000000009 = { isa = PBXTargetDependency; target = 200000000000000000000001; };
   200000000000000000000010 = { isa = XCBuildConfiguration; name = Debug; buildSettings = {
-    SWIFT_VERSION = 6.0; IPHONEOS_DEPLOYMENT_TARGET = 27.0; TARGETED_DEVICE_FAMILY = 1;
+    SWIFT_VERSION = 6.0; IPHONEOS_DEPLOYMENT_TARGET = 27.0; TARGETED_DEVICE_FAMILY = "1,2";
     CODE_SIGN_STYLE = Automatic; CODE_SIGN_ENTITLEMENTS = CarStatus.entitlements; APP_ID_BASE = org.gldrive.remote; PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE).widget";
-    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 25; MARKETING_VERSION = 0.1;
+    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 28; MARKETING_VERSION = 0.1;
     GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = WidgetInfo.plist;
     APPLICATION_EXTENSION_API_ONLY = YES; SKIP_INSTALL = YES;
     LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
   }; };
   200000000000000000000011 = { isa = XCBuildConfiguration; name = Release; buildSettings = {
-    SWIFT_VERSION = 6.0; IPHONEOS_DEPLOYMENT_TARGET = 27.0; TARGETED_DEVICE_FAMILY = 1;
+    SWIFT_VERSION = 6.0; IPHONEOS_DEPLOYMENT_TARGET = 27.0; TARGETED_DEVICE_FAMILY = "1,2";
     CODE_SIGN_STYLE = Automatic; CODE_SIGN_ENTITLEMENTS = CarStatus.entitlements; APP_ID_BASE = org.gldrive.remote; PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE).widget";
-    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 25; MARKETING_VERSION = 0.1;
+    PRODUCT_NAME = "$(TARGET_NAME)"; CURRENT_PROJECT_VERSION = 28; MARKETING_VERSION = 0.1;
     GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = WidgetInfo.plist;
     APPLICATION_EXTENSION_API_ONLY = YES; SKIP_INSTALL = YES;
     LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
@@ -103,24 +103,24 @@
    buildSettings = {
     SWIFT_VERSION = 6.0;
     IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-    TARGETED_DEVICE_FAMILY = 1;
+    TARGETED_DEVICE_FAMILY = "1,2";
     ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
     CODE_SIGN_STYLE = Automatic; GLDRIVE_APP_ENTITLEMENTS = CarStatus.entitlements;
     CODE_SIGN_ENTITLEMENTS = "$(GLDRIVE_APP_ENTITLEMENTS)";
     APP_ID_BASE = org.gldrive.remote;
     PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE)";
     PRODUCT_NAME = "$(TARGET_NAME)";
-    CURRENT_PROJECT_VERSION = 25;
+    CURRENT_PROJECT_VERSION = 28;
     MARKETING_VERSION = 0.1;
     GENERATE_INFOPLIST_FILE = YES;
     GLDRIVE_APP_PLIST = Info.plist;
     INFOPLIST_FILE = "$(GLDRIVE_APP_PLIST)";
     INFOPLIST_KEY_CFBundleDisplayName = "GlDrive Remote";
-    INFOPLIST_KEY_UIUserInterfaceStyle = Light;
     INFOPLIST_KEY_UILaunchScreen_Generation = YES;
     GLDRIVE_AUTO_SCENES = YES;
     INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "$(GLDRIVE_AUTO_SCENES)";
     INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+    INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
    };
   };
   10000000000000000000000F = {
@@ -129,24 +129,24 @@
    buildSettings = {
     SWIFT_VERSION = 6.0;
     IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-    TARGETED_DEVICE_FAMILY = 1;
+    TARGETED_DEVICE_FAMILY = "1,2";
     ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
     CODE_SIGN_STYLE = Automatic; GLDRIVE_APP_ENTITLEMENTS = CarStatus.entitlements;
     CODE_SIGN_ENTITLEMENTS = "$(GLDRIVE_APP_ENTITLEMENTS)";
     APP_ID_BASE = org.gldrive.remote;
     PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_BASE)";
     PRODUCT_NAME = "$(TARGET_NAME)";
-    CURRENT_PROJECT_VERSION = 25;
+    CURRENT_PROJECT_VERSION = 28;
     MARKETING_VERSION = 0.1;
     GENERATE_INFOPLIST_FILE = YES;
     GLDRIVE_APP_PLIST = Info.plist;
     INFOPLIST_FILE = "$(GLDRIVE_APP_PLIST)";
     INFOPLIST_KEY_CFBundleDisplayName = "GlDrive Remote";
-    INFOPLIST_KEY_UIUserInterfaceStyle = Light;
     INFOPLIST_KEY_UILaunchScreen_Generation = YES;
     GLDRIVE_AUTO_SCENES = YES;
     INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "$(GLDRIVE_AUTO_SCENES)";
     INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+    INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
    };
   };
  };

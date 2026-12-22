@@ -128,7 +128,7 @@ struct UpgradePolicy:View {
                     }
                 }
             }.font(.subheadline).task { await load() }
-        }.padding(12).background(.white,in:.rect(cornerRadius:10))
+        }.padding(12).background(Color.sheet,in:.rect(cornerRadius:10))
     }
     private func load() async {
         do {

@@ -92,7 +92,7 @@ struct MediaCleanupPage:View {
                                 Label(item.title,systemImage:item.icon).font(.subheadline.bold())
                                     .padding(.horizontal,12).frame(minHeight:42)
                                     .foregroundStyle(item == mode ? Color.white : Color.ink)
-                                    .background(item == mode ? Color.live : Color.white,in:.capsule)
+                                    .background(item == mode ? Color.liveFill : Color.sheet,in:.capsule)
                             }.buttonStyle(.plain)
                         }
                     }
@@ -466,7 +466,9 @@ struct MediaDeletionReview:View {
                 if !batch.singles.isEmpty {
                     Text(batch.groups.isEmpty ? "Files for review" : "Other files").font(.headline)
                     Text("Only duplicate candidates are checked byte for byte. Some files may be your only copy.").font(.footnote).foregroundStyle(Color.warning)
-                    ForEach(batch.singles,id:\.self) { row in single(row) }
+                    CardGrid {
+                        ForEach(batch.singles,id:\.self) { row in single(row) }
+                    }
                 }
             }.insetStack().disabled(busy)
         }.workspace("Review cleanup")
@@ -503,19 +505,23 @@ struct MediaDeletionReview:View {
                 Label(keptHere.count == 1 && keptHere.contains(group.id) ? group.reason : "Your selection",systemImage:"checkmark.shield")
                     .foregroundStyle(Color.good)
             }
-            ForEach(group.files,id:\.self) { file in
-                let path = EditionBatch.key(file)
-                let saved = keptHere.contains(path)
-                Divider()
-                HStack {
-                    Text(unresolved ? (group.preferred == path ? "Suggested keep" : "Alternative") : saved ? "Keep" : "Delete")
-                        .foregroundStyle(unresolved ? Color.ink : saved ? Color.good : Color.failure)
-                    Spacer()
-                    Text(file["archiveSize"].bytesLabel).monospacedDigit()
-                }.font(.subheadline.bold())
-                Text(file["folderName"].text).font(.subheadline).textSelection(.enabled)
-                if unresolved || !saved || keptHere == group.keys {
-                    Button("Keep this version") { choose(group,path) }.buttonStyle(.bordered)
+            CardGrid {
+                ForEach(group.files,id:\.self) { file in
+                    VStack(alignment:.leading,spacing:8) {
+                        let path = EditionBatch.key(file)
+                        let saved = keptHere.contains(path)
+                        HStack {
+                            Text(unresolved ? (group.preferred == path ? "Suggested keep" : "Alternative") : saved ? "Keep" : "Delete")
+                                .foregroundStyle(unresolved ? Color.ink : saved ? Color.good : Color.failure)
+                            Spacer()
+                            Text(file["archiveSize"].bytesLabel).monospacedDigit()
+                        }.font(.subheadline.bold())
+                        Text(file["folderName"].text).font(.subheadline).textSelection(.enabled)
+                        if unresolved || !saved || keptHere == group.keys {
+                            Button("Keep this version") { choose(group,path) }.buttonStyle(.bordered)
+                        }
+                    }.padding(10).frame(maxWidth:.infinity,alignment:.leading)
+                        .background(Color.canvas,in:.rect(cornerRadius:7))
                 }
             }
             if unresolved { Text(group.reason).font(.caption).foregroundStyle(Color.dim) }

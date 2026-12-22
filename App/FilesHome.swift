@@ -77,7 +77,7 @@ struct FileBrowser:View {
                                 Image(systemName:"ellipsis.circle").frame(width:46,height:50)
                             }.accessibilityLabel("Actions for "+row.label)
                         }
-                    }.background(.white,in:.rect(cornerRadius:8))
+                    }.background(Color.sheet,in:.rect(cornerRadius:8))
                 }
                 if busy { ProgressView("Loading directory…") }
                 else if items.count < total {

@@ -109,16 +109,18 @@ struct WishlistScreen:View {
                                     Text(row.wishTitle).font(.subheadline.bold()).lineLimit(2,reservesSpace:true)
                                     Text([row.wishStatus,row["quality"].text.qualityTitle].summaryLine).foregroundStyle(row.wishColor)
                                     Text(row.ownedLabel.isEmpty ? "No copies recorded" : row.ownedLabel).foregroundStyle(Color.dim)
-                                }.font(.caption).padding(8).background(.white,in:.rect(cornerRadius:12))
+                                }.font(.caption).padding(8).background(Color.sheet,in:.rect(cornerRadius:12))
                             }.buttonStyle(.plain)
                         }
                     }
                 } else {
-                ForEach(rows,id:\.wishID) { row in
-                    NavigationLink(value:Route.wishInfo(row.wishID)) {
-                        TitleTile(row:row,badge:row.wishStatus,detail:[row["quality"].text.qualityTitle,row.ownedLabel].summaryLine,tint:row.wishColor)
-                    }.buttonStyle(.plain)
-                }
+                    CardGrid {
+                        ForEach(rows,id:\.wishID) { row in
+                            NavigationLink(value:Route.wishInfo(row.wishID)) {
+                                TitleTile(row:row,badge:row.wishStatus,detail:[row["quality"].text.qualityTitle,row.ownedLabel].summaryLine,tint:row.wishColor)
+                            }.buttonStyle(.plain)
+                        }
+                    }
                 }
             }.insetStack()
         }.workspace("Wishlist").refreshable { await store.load(remote) }
@@ -190,7 +192,7 @@ struct WishInfo:View {
                                         Text([copy["sizeBytes"].bytesLabel,copy["completedAt"].text.shortDate].summaryLine).font(.caption).foregroundStyle(Color.dim)
                                     }.frame(maxWidth:.infinity,alignment:.leading).padding(.vertical,6)
                                 }
-                            }.padding(12).background(.white,in:.rect(cornerRadius:8))
+                            }.padding(12).background(Color.sheet,in:.rect(cornerRadius:8))
                         }
                     }
                     ActionButton(title:"Remove from wishlist",icon:"trash",tool:"wishlist.remove",args:["id":.string(id)],

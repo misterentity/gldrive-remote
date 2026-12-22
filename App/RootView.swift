@@ -33,16 +33,18 @@ struct RootView: View {
             } else if remote.pairing == nil {
                 pairing
             } else if remote.catalog.isEmpty && remote.cache.isEmpty {
-                VStack(spacing:18) {
-                    brand
-                    if remote.status == "Connecting…" || remote.connected { ProgressView() }
-                    Text(remote.status).multilineTextAlignment(.center)
-                    if let hint = remote.offlineHint { Text(hint).font(.callout).foregroundStyle(Color.dim).multilineTextAlignment(.center) }
-                    if remote.status.contains("Tailscale") { LinkView() }
-                    Button("Reconnect") { remote.reconnect() }.buttonStyle(.borderedProminent)
-                    if !remote.connected { AddressHelp().environment(remote) }
-                    Button("Forget this PC",role:.destructive) { forget = true }
-                }.padding()
+                ScrollView {
+                    VStack(spacing:18) {
+                        brand
+                        if remote.status == "Connecting…" || remote.connected { ProgressView() }
+                        Text(remote.status).multilineTextAlignment(.center)
+                        if let hint = remote.offlineHint { Text(hint).font(.callout).foregroundStyle(Color.dim).multilineTextAlignment(.center) }
+                        if remote.status.contains("Tailscale") { LinkView() }
+                        Button("Reconnect") { remote.reconnect() }.buttonStyle(.borderedProminent)
+                        if !remote.connected { AddressHelp().environment(remote) }
+                        Button("Forget this PC",role:.destructive) { forget = true }
+                    }.padding().frame(maxWidth:530).frame(maxWidth:.infinity)
+                }.defaultScrollAnchor(.center,for:.alignment)
             } else { Home().environment(remote) }
             if phase != .active { Color.canvas.ignoresSafeArea().overlay(brand) }
             if intro.visible(active:phase == .active,locked:remote.locked,frequency:frequency,reduceMotion:reduceMotion) && remote.challenges.isEmpty {

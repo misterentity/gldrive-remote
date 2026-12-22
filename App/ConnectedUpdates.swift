@@ -8,8 +8,8 @@ final class BannerDelegate:NSObject,UNUserNotificationCenterDelegate,Sendable {
     static let shared = BannerDelegate()
     func userNotificationCenter(_ center:UNUserNotificationCenter,didReceive response:UNNotificationResponse) async {
         let category = response.notification.request.content.categoryIdentifier
-        guard ["releases","downloads","storage","races"].contains(category) else { return }
-        let allowed = ["releases":"/feed","downloads":"/downloads","storage":"/storage","races":"/races"]
+        guard ["releases","downloads","storage","races","alerts","approvals"].contains(category) else { return }
+        let allowed = ["releases":"/feed","downloads":"/downloads","storage":"/storage","races":"/races","alerts":"/alerts","approvals":"/approvals"]
         let route:String
         switch response.actionIdentifier {
         case UNNotificationDefaultActionIdentifier,"open": route = allowed[category] ?? "/briefing"
@@ -35,18 +35,19 @@ final class BannerDelegate:NSObject,UNUserNotificationCenterDelegate,Sendable {
     init() {
         let center = UNUserNotificationCenter.current()
         center.delegate = BannerDelegate.shared
-        let categories = ["releases","downloads","storage","races"].map { name in
+        let categories = ["releases","downloads","storage","races","alerts","approvals"].map { name in
             let open = UNNotificationAction(identifier:"open",title:"View "+name,options:[.foreground])
             let recover = UNNotificationAction(identifier:"recover",title:"Open Recovery",options:[.foreground])
             let wish = UNNotificationAction(identifier:"wish",title:"Review wishlist",options:[.foreground])
             let discover = UNNotificationAction(identifier:"discover",title:"Discover",options:[.foreground])
-            return UNNotificationCategory(identifier:name,actions:name == "releases" ? [open,wish,discover] : [open,recover],intentIdentifiers:[],options:[])
+            return UNNotificationCategory(identifier:name,actions:name == "releases" ? [open,wish,discover] : name == "approvals" ? [open] : [open,recover],intentIdentifiers:[],options:[])
         }
         center.setNotificationCategories(Set(categories))
         stop(keepActivity:settings.bool(forKey:"carDashboard"))
     }
     func stop(keepActivity:Bool = false) {
         last.removeAll(); releases = nil; sampled = false; low = nil; racing = nil
+        alertIDs.reset(); problemIDs.reset(); approvalIDs.reset()
         if !keepActivity { endTransfers() }
     }
     func endTransfers() {
@@ -74,11 +75,29 @@ final class BannerDelegate:NSObject,UNUserNotificationCenterDelegate,Sendable {
     }
     private var low:Bool?
     private var racing:Set<String>?
+    private var alertIDs = ArrivalTracker()
+    private var problemIDs = ArrivalTracker()
+    private var approvalIDs = ArrivalTracker()
+    func approvals(_ rows:[J]) {
+        let count = approvalIDs.arrivals(Set(rows.map { $0["id"].text }),announceFirst:true)
+        if count > 0 { banner(count == 1 ? "An action on your PC needs approval" : "\(count) actions on your PC need approval",category:"approvals") }
+    }
     func indicators(_ name:String,_ value:J) {
         if name == "app.status",case .number = value["freeBytes"] {
             let warning = value["freeBytes"].double < 10_737_418_240
             if warning && low != true && settings.bool(forKey:"notifySpace") { banner("PC storage below 10 GiB",category:"storage") }
             low = warning
+        }
+        if name == "alerts.list" || name == "problems.list" {
+            let problems = name == "problems.list"
+            // Routine information, such as a finished race, stays in the inbox.
+            let rows = problems ? value.rows : value.rows.filter { $0.activeAlert(at:.now) && $0["alert"]["severity"].text != "Information" }
+            let ids = Set(rows.map { $0["id"].text }.filter { !$0.isEmpty })
+            let count = problems ? problemIDs.arrivals(ids) : alertIDs.arrivals(ids)
+            if count > 0 && settings.bool(forKey:"notifyAlerts") {
+                let noun = problems ? "problem" : "alert"
+                banner(count == 1 ? "New \(noun) on your PC" : "\(count) new \(noun)s on your PC",category:"alerts")
+            }
         }
         if name == "spread.status",case .list(let rows) = value["jobs"] {
             let ids = Set(rows.map { $0.first("id","jobId","releaseName") }.filter { !$0.isEmpty })
@@ -145,6 +164,8 @@ struct UpdateChoices:View {
     @AppStorage("quietOn") private var quiet = false
     @AppStorage("quietStart") private var start = 22
     @AppStorage("quietEnd") private var end = 7
+    @AppStorage("notifyAlerts") private var alerts = false
+    @AppStorage("notifyApprovals") private var approvals = false
     @AppStorage("notifyRaces") private var races = false
     @AppStorage("notifySpace") private var space = false
     @AppStorage("notifyReleases") private var releases = false
@@ -153,9 +174,16 @@ struct UpdateChoices:View {
     @AppStorage("showLive") private var live = false
     @State private var denied = false
     var body:some View {
+        if !remote.limited && remote.tool("config_patch") != nil && remote.tool("credentials_manage") != nil {
+            Section {
+                NavigationLink { ClosedAppAlerts() } label: { Label("Alerts when GlDrive is closed",systemImage:"bell.and.waves.left.and.right") }
+            }
+        }
         CarOptions()
         WatchOptions()
         Section {
+            if !remote.limited { Toggle("Approval requests",isOn:$approvals) }
+            Toggle("Alerts and problems",isOn:$alerts)
             Toggle("Release notices",isOn:$releases)
             Toggle("Download completed",isOn:$done)
             Toggle("Download failed",isOn:$failed)
@@ -172,11 +200,12 @@ struct UpdateChoices:View {
                 .onChange(of:live) { if live { remote.refresh("downloads") } else { remote.updates.endTransfers() } }
         } header:{ Text("While connected") } footer:{
             Text("The live connection ends when you leave GlDrive. With CarPlay & Siri enabled, iOS can also request occasional status updates. No filenames appear in alerts.")
-        }.task(id:[releases,done,failed,races,space]) {
-            guard releases || done || failed || races || space else { denied = false; return }
+        }.task(id:[releases,done,failed,races,space,alerts,approvals]) {
+            guard alerts || approvals || releases || done || failed || races || space else { denied = false; return }
             let allowed = (try? await UNUserNotificationCenter.current().requestAuthorization(options:[.alert,.sound])) == true
             if !Task.isCancelled {
                 denied = !allowed
+                if allowed && approvals { remote.checkApprovals() }
                 if allowed && releases,let value = try? await remote.run("notifications.list",["limit":.number(30)]),remote.connected {
                     remote.updates.feed(value.rows)
                 }

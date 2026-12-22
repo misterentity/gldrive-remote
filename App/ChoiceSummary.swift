@@ -75,7 +75,7 @@ struct PCPlaces:View {
                                     if !available { Text("Unavailable on PC").font(.caption).foregroundStyle(Color.warning) }
                                 }
                                 Spacer()
-                            }.padding(12).background(on ? Color.liveTint : .white).contentShape(Rectangle())
+                            }.padding(12).background(on ? Color.liveTint : Color.sheet).contentShape(Rectangle())
                         }.buttonStyle(.plain).disabled(!available || !remote.connected)
                         Divider()
                     }
