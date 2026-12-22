@@ -41,6 +41,8 @@ import Foundation
         let effects = ConfigForm.impact(try decode(#"{"servers":[{"serverId":"a","remount":true,"ircRestart":true},{"serverId":"b","remount":false,"ircRestart":false}]}"#))
         precondition(effects == ["a|reconnects and restarts IRC"])
 
+        precondition("ircSection".settingLabel == "IRC Section" && "loginCap".settingLabel == "Login Cap")
+
         var alerts = ArrivalTracker()
         precondition(alerts.arrivals(["a"]) == 0 && alerts.arrivals(["a","b"]) == 1 && alerts.arrivals(["b"]) == 0)
         precondition(alerts.arrivals(["a","b"]) == 1)

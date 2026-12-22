@@ -143,7 +143,7 @@ struct ConfigNode: View {
             Section { ForEach(simple,id:\.self) { row($0,spec["properties"][$0]) } }
         }
         if !nested.isEmpty {
-            Section(simple.isEmpty ? "" : "More") { ForEach(nested,id:\.self) { link($0.pretty,$0,value[$0]) } }
+            Section(simple.isEmpty ? "" : "More") { ForEach(nested,id:\.self) { link($0.settingLabel,$0,value[$0]) } }
         }
     }
     @ViewBuilder private var dictionary:some View {
@@ -195,7 +195,7 @@ struct ConfigNode: View {
                 }
                 Button("Delete item",systemImage:"trash",role:.destructive) {
                     propose([ConfigForm.patch("remove",pointer)],["Delete “\(title)”"],leave:true)
-                }
+                }.foregroundStyle(Color.failure)
             }.disabled(!draft.isEmpty)
         }
     }
@@ -205,10 +205,10 @@ struct ConfigNode: View {
     }
     @ViewBuilder private func row(_ key:String,_ schema:J,label:String? = nil)->some View {
         if ConfigForm.redacted(value[key]) {
-            LabeledContent(label ?? key.pretty) { Label("Hidden",systemImage:"lock") }
+            LabeledContent(label ?? key.settingLabel) { Label("Hidden",systemImage:"lock") }
         } else if writable {
-            ConfigField(name:key,label:label ?? key.pretty,pointer:pointer+"/"+key,schema:schema,text:text(key),unset:value[key] == .null)
-        } else { LabeledContent(label ?? key.pretty,value:ConfigForm.display(value[key])) }
+            ConfigField(name:key,label:label ?? key.settingLabel,pointer:pointer+"/"+key,schema:schema,text:text(key),unset:value[key] == .null)
+        } else { LabeledContent(label ?? key.settingLabel,value:ConfigForm.display(value[key])) }
     }
     private func link(_ label:String,_ key:String,_ child:J)->some View {
         NavigationLink { ConfigNode(store:store,title:label,pointer:pointer+"/"+ConfigForm.escape(key)) } label: {
@@ -228,7 +228,7 @@ struct ConfigNode: View {
                 let path = op["path"].text
                 let old = ConfigForm.display(store.value.at(path)).replacingOccurrences(of:"\n",with:", ")
                 let new = ConfigForm.display(op["value"]).replacingOccurrences(of:"\n",with:", ")
-                return (ConfigForm.parts(path).last ?? "").pretty+": "+(old.isEmpty ? "empty" : old)+" → "+(new.isEmpty ? "empty" : new)
+                return (ConfigForm.parts(path).last ?? "").settingLabel+": "+(old.isEmpty ? "empty" : old)+" → "+(new.isEmpty ? "empty" : new)
             })
         } catch { issue = error.localizedDescription }
     }
@@ -326,7 +326,7 @@ struct ConfigNewItem:View {
         Form {
             Section {
                 ForEach(keys,id:\.self) { key in
-                    ConfigField(name:key,label:key.pretty,pointer:pointer+"/-/"+key,schema:fields[key] ?? .null,
+                    ConfigField(name:key,label:key.settingLabel,pointer:pointer+"/-/"+key,schema:fields[key] ?? .null,
                                 text:Binding(get:{ draft[key] ?? "" },set:{ draft[key] = $0 }),unset:true)
                 }
             } footer: { Text("Blank fields use the PC’s defaults. The item is added at the end of the list; open it afterwards to move it or edit nested settings.") }
@@ -361,7 +361,7 @@ struct ConfigNewItem:View {
                 }
                 Button("Cancel",role:.cancel) {}
             } message: { value in
-                Text((value.fields.keys.sorted().map { $0.pretty+": "+ConfigForm.display(value[$0]).replacingOccurrences(of:"\n",with:", ") }+impact).joined(separator:"\n"))
+                Text((value.fields.keys.sorted().map { $0.settingLabel+": "+ConfigForm.display(value[$0]).replacingOccurrences(of:"\n",with:", ") }+impact).joined(separator:"\n"))
             }
     }
 }

@@ -26,6 +26,11 @@ xcrun simctl install $id $work/Build/Build/Products/Debug-iphonesimulator/GlDriv
 for item in $@; do
   mode=${item%%:*}; look=light; [[ $item == *:dark ]] && look=dark
   xcrun simctl launch --terminate-running-process $id org.gldrive.remote.workcheck -appearance $look $mode >/dev/null
-  sleep 4
-  xcrun simctl io $id screenshot $out/$mode-$look.png >/dev/null 2>&1
+  # A slow launch captures a blank screen, which compresses to a much smaller file.
+  for attempt in 1 2 3 4 5; do
+    sleep 4
+    xcrun simctl io $id screenshot $out/$mode-$look.png >/dev/null 2>&1
+    (( $(stat -f %z $out/$mode-$look.png) > 80000 )) && break
+  done
+  (( $(stat -f %z $out/$mode-$look.png) > 80000 )) || echo "BLANK $mode"
 done

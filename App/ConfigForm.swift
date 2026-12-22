@@ -73,7 +73,7 @@ enum ConfigForm {
             let child = s["properties"][key]
             let value:J
             do { value = try parse(text,child == .null ? s["additionalProperties"] : child) }
-            catch { throw FormProblem(key.pretty+": "+error.localizedDescription) }
+            catch { throw FormProblem(key.settingLabel+": "+error.localizedDescription) }
             if value == old { return nil }
             return patch(old == .null ? "add" : "replace",pointer+"/"+escape(key),value)
         }
@@ -84,7 +84,7 @@ enum ConfigForm {
         var fields:[String:J] = [:]
         for (key,text) in draft where !text.isEmpty {
             do { fields[key] = try parse(text,s["properties"][key]) }
-            catch { throw FormProblem(key.pretty+": "+error.localizedDescription) }
+            catch { throw FormProblem(key.settingLabel+": "+error.localizedDescription) }
         }
         guard !fields.isEmpty else { throw FormProblem("Fill in at least one field.") }
         if s["properties"]["id"]["type"].text == "string" && fields["id"] == nil { fields["id"] = .string(id) }
@@ -118,6 +118,13 @@ enum ConfigForm {
     }
 }
 
+extension String {
+    var settingLabel:String {
+        ["Irc":"IRC","Ftp":"FTP","Tls":"TLS","Url":"URL","Imdb":"IMDb"].reduce(pretty) {
+            $0.replacingOccurrences(of:"\\b"+$1.key+"\\b",with:$1.value,options:.regularExpression)
+        }
+    }
+}
 extension J {
     func at(_ pointer:String)->J {
         ConfigForm.parts(pointer).reduce(self) { node,part in
