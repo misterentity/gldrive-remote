@@ -12,7 +12,8 @@ struct DeviceView: View {
             Section("Pairing") {
                 LabeledContent("This device",value:remote.pairing?.name ?? "")
                 LabeledContent("Access",value:remote.limited ? "Limited" : "Full")
-                LabeledContent("GlDrive",value:remote.version)
+                LabeledContent("This app",value:"Build " + (Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String ?? "unknown"))
+                LabeledContent("GlDrive on your PC",value:remote.version)
                 LabeledContent("Network",value:remote.cellular ? "Cellular" : "Wi-Fi or private network")
                 ForEach(remote.pairing?.offer.endpoints ?? [],id:\.self) { address in
                     HStack {
