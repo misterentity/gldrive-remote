@@ -85,7 +85,7 @@ struct RootView: View {
         .onOpenURL { url in
             intro = .done
             if url.scheme == "gldrive",url.host == "open",remote.pairing != nil,
-               ["/search","/wishlist","/downloads","/upcoming","/discover","/races","/briefing","/recovery","/storage","/tasks"].contains(url.path) {
+               ["/search","/wishlist","/downloads","/upcoming","/discover","/races","/briefing","/recovery","/storage","/tasks","/alerts","/approvals"].contains(url.path) {
                 remote.shortcut = url.path
                 return
             }

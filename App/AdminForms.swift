@@ -175,6 +175,7 @@ struct ClosedAppAlerts:View {
     @State private var busy = false
     @State private var issue = ""
     @State private var ready = false
+    @State private var tested = ""
     @State private var reload = 0
     @State private var id = "iphone-"+String(UUID().uuidString.prefix(8)).lowercased()
     private var url:URL? {
@@ -185,7 +186,7 @@ struct ClosedAppAlerts:View {
     var body:some View {
         Form {
             Section {
-                Text("Your PC can send alerts through ntfy, a separate free app. They arrive even when GlDrive Remote is closed.")
+                Text("Your PC can send alerts through ntfy, a separate free app. They arrive even when GlDrive Remote is closed. Requests waiting for your approval are included; tap one to review it.")
                 SwiftUI.Link("Get ntfy from the App Store",destination:URL(string:"https://apps.apple.com/app/ntfy/id1625396347")!)
             }
             Section("Active targets") {
@@ -196,6 +197,10 @@ struct ClosedAppAlerts:View {
                     ForEach(targets,id:\.self) { row in
                         LabeledContent(row["id"].text,value:row["enabled"].yes && alerts["enabled"].yes ? "On" : "Off")
                     }
+                    if remote.tool("alerts.test") != nil,alerts["enabled"].yes,targets.contains(where:{ $0["enabled"].yes }) {
+                        Button("Send a test alert",systemImage:"bell.badge") { Task { await test() } }.disabled(busy)
+                    }
+                    if !tested.isEmpty { Text(tested).foregroundStyle(Color.dim) }
                 }
             }
             if ready {
@@ -224,6 +229,17 @@ struct ClosedAppAlerts:View {
                 Button("Turn on") { Task { await save() } }
                 Button("Cancel",role:.cancel) {}
             } message: { Text("This also turns on the PC’s alert inbox if it’s off.") }
+    }
+    private func test() async {
+        busy = true; tested = ""; issue = ""
+        defer { busy = false }
+        do {
+            let rows = try await remote.run("alerts.test",[:])["targets"].array
+            let failed = rows.filter { !$0["accepted"].yes }
+            if rows.isEmpty { issue = "No alert target is turned on." }
+            else if failed.isEmpty { tested = "Sent. It should appear on this phone in a few seconds." }
+            else { issue = "Couldn’t send: " + failed.map { $0["targetId"].text + " (" + $0["failure"].text + ")" }.joined(separator:", ") }
+        } catch { issue = error.localizedDescription }
     }
     private func save() async {
         guard let url else { return }
