@@ -30,6 +30,8 @@ struct RootView: View {
                     Image(systemName:"lock.shield").font(.largeTitle)
                     Button("Unlock GlDrive") { Task { await remote.unlock() } }.buttonStyle(.borderedProminent).tint(Color.liveFill)
                 }
+            } else if remote.unread {
+                unreadPairing
             } else if remote.pairing == nil {
                 pairing
             } else if remote.catalog.isEmpty && remote.cache.isEmpty {
@@ -74,6 +76,9 @@ struct RootView: View {
             if next == .background { intro = .background; pasted = ""; remote.sleep() }
             if next == .active { activate() }
         }
+        .onReceive(NotificationCenter.default.publisher(for:UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
+            if phase == .active && remote.unread { activate() }
+        }
         .onReceive(NotificationCenter.default.publisher(for:.replayGlDriveEye)) { _ in
             if phase == .active && !remote.locked { intro = .replay }
         }
@@ -89,7 +94,7 @@ struct RootView: View {
                 remote.shortcut = url.path
                 return
             }
-            guard remote.pairing == nil, (try? Offer.read(url.absoluteString)) != nil else { return }
+            guard remote.pairing == nil, !remote.unread, (try? Offer.read(url.absoluteString)) != nil else { return }
             scanner = false
             preview = false
             issue = ""
@@ -121,6 +126,17 @@ struct RootView: View {
             .accessibilityElement(children:.combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityHint("Replay the ASCII eye")
+    }
+    private var unreadPairing: some View {
+        VStack(spacing:18) {
+            brand
+            Text("Your saved pairing could not be read yet.").multilineTextAlignment(.center)
+            Text("This can happen right after the iPhone is unlocked. Your pairing is still saved.")
+                .font(.callout).foregroundStyle(Color.dim).multilineTextAlignment(.center)
+            Button("Try again") { activate() }.buttonStyle(.borderedProminent).tint(Color.liveFill)
+            Button("Forget this PC",role:.destructive) { forget = true }
+            if let error = remote.lastProblem { Text(error).foregroundStyle(Color.failure).font(.footnote) }
+        }.padding().frame(maxWidth:530)
     }
     private var pairing: some View {
         ScrollView {

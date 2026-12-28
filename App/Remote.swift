@@ -72,6 +72,8 @@ final class Remote {
     }
     var shortcut = ""
     var pairing: Pairing?
+    private var loader = PairingLoader()
+    var unread: Bool { loader.unread }
     var connected = false
     var limited = true
     var version = ""
@@ -159,23 +161,17 @@ final class Remote {
         "downloads":["downloads.list"], "alerts":["problems.list","alerts.list"], "app":["app.status"]]
 
     init() {
-        do {
-            #if DEBUG && targetEnvironment(simulator)
-            if let fixture = ProcessInfo.processInfo.environment["GLDRIVE_FIXTURE"] {
+        #if DEBUG && targetEnvironment(simulator)
+        if let fixture = ProcessInfo.processInfo.environment["GLDRIVE_FIXTURE"] {
+            do {
                 let test = try Offer.read(fixture)
                 guard test.endpoints == ["ws://127.0.0.1:18757/remote"] else { throw RemoteError.invalid }
                 pairing = try Pairing.make(test, "Simulator")
-            } else {
-                pairing = try Pairing.read()
-                if pairing?.offer.endpoints == ["ws://127.0.0.1:18757/remote"] {
-                    try Pairing.forget()
-                    pairing = nil
-                }
-            }
-            #else
-            pairing = try Pairing.read()
-            #endif
-        } catch { lastProblem = RemoteError.key.rawValue }
+            } catch { lastProblem = RemoteError.key.rawValue }
+        } else { pairing = loader.load(Self.savedPairing) }
+        #else
+        pairing = loader.load(Self.savedPairing)
+        #endif
         locked = pairing != nil && lockMinutes != 0
         #if DEBUG && targetEnvironment(simulator)
         if ProcessInfo.processInfo.environment["GLDRIVE_FIXTURE"] != nil { locked = false }
@@ -185,6 +181,16 @@ final class Remote {
             Task { @MainActor in self?.network(value) }
         }
         monitor.start(queue: DispatchQueue(label: "remote.path"))
+    }
+    private static func savedPairing() throws -> Pairing? {
+        let saved = try Pairing.read()
+        #if DEBUG && targetEnvironment(simulator)
+        if saved?.offer.endpoints == ["ws://127.0.0.1:18757/remote"] {
+            try Pairing.forget()
+            return nil
+        }
+        #endif
+        return saved
     }
     private func network(_ next: NWPath) {
         let wasCellular = cellular
@@ -205,7 +211,7 @@ final class Remote {
         }
     }
     func pair(_ link: String, _ name: String) throws {
-        guard pairing == nil else { throw RemoteError.invalid }
+        guard pairing == nil, !unread else { throw RemoteError.invalid }
         let clean = name.trimmingCharacters(in:.whitespacesAndNewlines)
         guard !clean.isEmpty, clean.utf16.count <= 48 else { throw Problem("Enter a name up to 48 characters.") }
         let p = try Pairing.make(Offer.read(link),clean)
@@ -223,6 +229,7 @@ final class Remote {
         stop()
         do { try Pairing.forget() } catch { lastProblem = RemoteError.key.rawValue; return }
         pairing = nil
+        loader = PairingLoader()
         UserDefaults.standard.removeObject(forKey:"preSearches")
         UserDefaults.standard.removeObject(forKey:"glDrivePins")
         locked = false
@@ -274,6 +281,11 @@ final class Remote {
         stop()
     }
     func foreground() {
+        if let saved = loader.retry(Self.savedPairing) {
+            pairing = saved
+            locked = lockMinutes != 0
+            if !locked { restoreSnapshot() }
+        }
         if let away = background, lockMinutes > 0, Date().timeIntervalSince(away) >= Double(60 * lockMinutes) {
             locked = pairing != nil
         }
