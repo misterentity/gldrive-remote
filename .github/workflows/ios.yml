@@ -19,6 +19,8 @@ jobs:
           "$RUNNER_TEMP/voice-checks"
           swiftc -swift-version 6 App/IntroPlayback.swift Checks/IntroChecks.swift -o "$RUNNER_TEMP/intro"
           "$RUNNER_TEMP/intro"
+          swiftc -swift-version 6 App/PairingLoader.swift Checks/PairingLoadChecks.swift -o "$RUNNER_TEMP/pairing-load"
+          "$RUNNER_TEMP/pairing-load"
           swiftc -swift-version 6 -D REMOTE_PROTOCOL_TESTS Shared/StatusWire.swift App/Pairing.swift App/Transport.swift App/Catalog.swift App/ConfigForm.swift Checks/ConfigFormChecks.swift -o "$RUNNER_TEMP/config-form"
           "$RUNNER_TEMP/config-form"
           swiftc -swift-version 6 App/DashboardLayout.swift Checks/DashboardLayoutChecks.swift -o "$RUNNER_TEMP/layout"
